@@ -1,0 +1,502 @@
+{
+  "fiches": [
+    {
+      "id": "sm101",
+      "title": "Analyse 1",
+      "semester": "S1",
+      "category": "math",
+      "pdf": "pdf/sm101.pdf"
+    },
+    {
+      "id": "sm202",
+      "title": "Algèbre Linéaire",
+      "semester": "S2",
+      "category": "math",
+      "pdf": "pdf/sm202.pdf"
+    },
+    {
+      "id": "sm201",
+      "title": "Analyse 2",
+      "semester": "S2",
+      "category": "math",
+      "pdf": "pdf/sm201.pdf"
+    },
+    {
+      "id": "sm302",
+      "title": "Fonctions de Plusieurs Variables",
+      "semester": "S3",
+      "category": "math",
+      "pdf": "pdf/sm302.pdf"
+    },
+    {
+      "id": "algo-sdd2",
+      "title": "Algorithmique et Structures de Données 2",
+      "semester": "S3",
+      "category": "cs",
+      "url": "https://dordns.github.io/algo-sdd2/"
+    },
+    {
+      "id": "cours-linux",
+      "title": "Introduction au système Linux",
+      "semester": "S3",
+      "category": "cs",
+      "url": "https://dordns.github.io/cours-linux/"
+    },
+    {
+      "id": "sm401",
+      "title": "Modélisation Mathématique",
+      "semester": "S4",
+      "category": "math",
+      "pdf": "pdf/sm401.pdf"
+    },
+    {
+      "id": "sm402",
+      "title": "Automates Finis et Expressions Rationnelles",
+      "semester": "S4",
+      "category": "math",
+      "pdf": "pdf/sm402.pdf"
+    },
+    {
+      "id": "sm403",
+      "title": "Analyse de Données",
+      "semester": "S4",
+      "category": "math",
+      "page": "sm403.html",
+      "pageTitle": "Analyse de Données",
+      "items": [
+        {
+          "badge": "Fiche",
+          "title": "Fiche Méthodes",
+          "id": "sm403-methodes",
+          "pdf": "pdf/sm403-methodes.pdf"
+        },
+        {
+          "badge": "Fiche",
+          "title": "Formulaire",
+          "id": "sm403",
+          "pdf": "pdf/sm403.pdf"
+        }
+      ]
+    },
+    {
+      "id": "sp401",
+      "title": "Propagation Électromagnétique",
+      "semester": "S4",
+      "category": "phy",
+      "pdf": "pdf/sp401.pdf"
+    },
+    {
+      "id": "sp402",
+      "title": "Thermodynamique",
+      "semester": "S4",
+      "category": "phy",
+      "pdf": "pdf/sp402.pdf"
+    },
+    {
+      "id": "te403",
+      "title": "Canaux de Transmission",
+      "semester": "S4",
+      "category": "phy",
+      "pdf": "pdf/te403.pdf"
+    },
+    {
+      "id": "sm503m",
+      "title": "Mathematics for Cryptography",
+      "semester": "S5",
+      "category": "math",
+      "pdf": "pdf/sm503m.pdf"
+    },
+    {
+      "id": "intro-ml",
+      "title": "Introduction to Machine Learning",
+      "semester": "S5",
+      "category": "cs",
+      "url": "https://hackmd.io/@DorDNS/SkxwnuaVyx"
+    },
+    {
+      "id": "ti515m",
+      "title": "Object-Oriented Methods with UML",
+      "semester": "S5",
+      "category": "cs",
+      "pdf": "pdf/ti515m.pdf"
+    },
+    {
+      "id": "ti530m",
+      "title": "Introduction to Cybersecurity",
+      "semester": "S5",
+      "category": "cs",
+      "page": "ti530m.html",
+      "pageTitle": "Cybersecurity Cheat Sheets",
+      "items": [
+        {
+          "badge": "Cheat Sheet",
+          "title": "Module 1",
+          "subtitle": "Cybersecurity Threats, Vulnerabilities, and Attacks",
+          "id": "ti530m-1",
+          "url": "https://hackmd.io/@DorDNS/BJs1Uy5WJl"
+        },
+        {
+          "badge": "Cheat Sheet",
+          "title": "Module 2",
+          "subtitle": "Securing Networks",
+          "id": "ti530m-2",
+          "url": "https://hackmd.io/@DorDNS/B1hVSgobJe"
+        },
+        {
+          "badge": "Cheat Sheet",
+          "title": "Module 3",
+          "subtitle": "Attacking the Foundation",
+          "id": "ti530m-3",
+          "url": "https://hackmd.io/@DorDNS/B1oxxQjZye"
+        },
+        {
+          "badge": "Cheat Sheet",
+          "title": "Module 4",
+          "subtitle": "Attacking What We Do",
+          "id": "ti530m-4",
+          "url": "https://hackmd.io/@DorDNS/ryIITJqM1l"
+        },
+        {
+          "badge": "Cheat Sheet",
+          "title": "Module 5",
+          "subtitle": "Wireless Network Communication",
+          "id": "ti530m-5",
+          "url": "https://hackmd.io/@DorDNS/SyHeeGqMyl"
+        },
+        {
+          "badge": "Cheat Sheet",
+          "title": "Module 6",
+          "subtitle": "Network Security Infrastructure",
+          "id": "ti530m-6",
+          "url": "https://hackmd.io/@DorDNS/SkQ0fm9zkx"
+        },
+        {
+          "badge": "Cheat Sheet",
+          "title": "Module 7",
+          "subtitle": "The Windows Operating System",
+          "id": "ti530m-7",
+          "url": "https://hackmd.io/@DorDNS/BksRnSnGyl"
+        },
+        {
+          "badge": "Cheat Sheet",
+          "title": "Module 8",
+          "subtitle": "Linux Overview",
+          "id": "ti530m-8",
+          "url": "https://hackmd.io/@DorDNS/BJjiR8nMJg"
+        },
+        {
+          "badge": "Cheat Sheet",
+          "title": "Module 9",
+          "subtitle": "System and Endpoint Protection",
+          "id": "ti530m-9",
+          "url": "https://hackmd.io/@DorDNS/HJHNWOpMke"
+        },
+        {
+          "badge": "Cheat Sheet",
+          "title": "Module 10",
+          "subtitle": "Cybersecurity Principles, Practices, and Processes",
+          "id": "ti530m-10",
+          "url": "https://hackmd.io/@DorDNS/Bki9LKHm1x"
+        },
+        {
+          "badge": "Cheat Sheet",
+          "title": "Module 11",
+          "subtitle": "Understanding Defense",
+          "id": "ti530m-11",
+          "url": "https://hackmd.io/@DorDNS/rytyq_GVyl"
+        },
+        {
+          "badge": "Cheat Sheet",
+          "title": "Module 12",
+          "subtitle": "System and Network Defense",
+          "id": "ti530m-12",
+          "url": "https://hackmd.io/@DorDNS/S1mF1FMVJe"
+        },
+        {
+          "badge": "Cheat Sheet",
+          "title": "Module 13",
+          "subtitle": "Access Control",
+          "id": "ti530m-13",
+          "url": "https://hackmd.io/@DorDNS/SJG16FfV1g"
+        },
+        {
+          "badge": "Cheat Sheet",
+          "title": "Module 14",
+          "subtitle": "Access Control Lists",
+          "id": "ti530m-14",
+          "url": "https://hackmd.io/@DorDNS/S1W33FUEkl"
+        },
+        {
+          "badge": "Cheat Sheet",
+          "title": "Module 15",
+          "subtitle": "Firewall Technologies",
+          "id": "ti530m-15",
+          "url": "https://hackmd.io/@DorDNS/BygxPWOVke"
+        },
+        {
+          "badge": "Cheat Sheet",
+          "title": "Module 16",
+          "subtitle": "Zone-Based Policy Firewalls",
+          "id": "ti530m-16",
+          "url": "https://hackmd.io/@DorDNS/BJK8EvFE1l"
+        },
+        {
+          "badge": "Cheat Sheet",
+          "title": "Module 17",
+          "subtitle": "Cloud Security",
+          "id": "ti530m-17",
+          "url": "https://hackmd.io/@DorDNS/Hk6pjPtE1l"
+        },
+        {
+          "badge": "Cheat Sheet",
+          "title": "Module 18",
+          "subtitle": "Cryptography",
+          "id": "ti530m-18",
+          "url": "https://hackmd.io/@DorDNS/S1D7FKKN1x"
+        },
+        {
+          "badge": "Cheat Sheet",
+          "title": "Module 19",
+          "subtitle": "Technologies and Protocols",
+          "id": "ti530m-19",
+          "url": "https://hackmd.io/@DorDNS/BywvFpYVyg"
+        },
+        {
+          "badge": "Cheat Sheet",
+          "title": "Module 20",
+          "subtitle": "Network Security Data",
+          "id": "ti530m-20",
+          "url": "https://hackmd.io/@DorDNS/ry_t1AYEJx"
+        },
+        {
+          "badge": "Cheat Sheet",
+          "title": "Module 21",
+          "subtitle": "Evaluating Alerts",
+          "id": "ti530m-21",
+          "url": "https://hackmd.io/@DorDNS/SkJowAtNyl"
+        },
+        {
+          "badge": "Cheat Sheet",
+          "title": "Module 22",
+          "subtitle": "Governance and Compliance",
+          "id": "ti530m-22",
+          "url": "https://hackmd.io/@DorDNS/H1A5XQiVkg"
+        },
+        {
+          "badge": "Cheat Sheet",
+          "title": "Module 23",
+          "subtitle": "Network Security Testing",
+          "id": "ti530m-23",
+          "url": "https://hackmd.io/@DorDNS/H1vrjmsEJe"
+        },
+        {
+          "badge": "Cheat Sheet",
+          "title": "Module 24",
+          "subtitle": "Threat Intelligence",
+          "id": "ti530m-24",
+          "url": "https://hackmd.io/@DorDNS/SyU38Ph4Jg"
+        },
+        {
+          "badge": "Cheat Sheet",
+          "title": "Module 25",
+          "subtitle": "Endpoint Vulnerability Assessment",
+          "id": "ti530m-25",
+          "url": "https://hackmd.io/@DorDNS/rkeHYvh4kx"
+        },
+        {
+          "badge": "Cheat Sheet",
+          "title": "Module 26",
+          "subtitle": "Risk Management and Security Controls",
+          "id": "ti530m-26",
+          "url": "https://hackmd.io/@DorDNS/Sk6sGuhVyl"
+        },
+        {
+          "badge": "Cheat Sheet",
+          "title": "Module 27",
+          "subtitle": "Digital Forensics and Incident Analysis and Response",
+          "id": "ti530m-27",
+          "url": "https://hackmd.io/@DorDNS/Bye-O_2EJe"
+        }
+      ]
+    },
+    {
+      "id": "sm601",
+      "title": "Théorie des Graphes",
+      "semester": "S6",
+      "category": "math",
+      "pdf": "pdf/sm601.pdf"
+    },
+    {
+      "id": "sm602",
+      "title": "Recherche Opérationnelle",
+      "semester": "S6",
+      "category": "math",
+      "pdf": "pdf/sm602.pdf"
+    },
+    {
+      "id": "sm604",
+      "title": "Mathématiques pour le Machine Learning",
+      "semester": "S6",
+      "category": "math",
+      "pdf": "pdf/sm604.pdf"
+    },
+    {
+      "id": "te601",
+      "title": "Théorie du Signal 1",
+      "semester": "S6",
+      "category": "phy",
+      "pdf": "pdf/te601.pdf"
+    },
+    {
+      "id": "te609",
+      "title": "Systèmes de Transmission",
+      "semester": "S6",
+      "category": "phy",
+      "page": "te609.html",
+      "pageTitle": "Systèmes de Transmission",
+      "items": [
+        {
+          "badge": "Fiche",
+          "title": "Fiche Méthodes",
+          "id": "te609-methodes",
+          "pdf": "pdf/te609-methodes.pdf"
+        },
+        {
+          "badge": "Fiche",
+          "title": "Formulaire",
+          "id": "te609",
+          "pdf": "pdf/te609.pdf"
+        }
+      ]
+    },
+    {
+      "id": "fe607",
+      "title": "Culture Économique et Financière de l'Ingénieur 1",
+      "semester": "S6",
+      "category": "gf",
+      "pdf": "pdf/fe607.pdf"
+    },
+    {
+      "id": "st2mds",
+      "title": "Mathematics for Data Science",
+      "semester": "S7",
+      "category": "math",
+      "page": "st2mds.html",
+      "pageTitle": "Maths for Data Science - Course Recaps",
+      "items": [
+        {
+          "badge": "Recap",
+          "title": "Chapter 1",
+          "subtitle": "Probability Theory & Random Variables",
+          "id": "st2mds-chap1",
+          "pdf": "pdf/st2mds-chap1.pdf"
+        },
+        {
+          "badge": "Recap",
+          "title": "Chapter 2",
+          "subtitle": "Continuous Random Variables",
+          "id": "st2mds-chap2",
+          "pdf": "pdf/st2mds-chap2.pdf"
+        },
+        {
+          "badge": "Recap",
+          "title": "Chapter 3",
+          "subtitle": "Point Estimation",
+          "id": "st2mds-chap3",
+          "pdf": "pdf/st2mds-chap3.pdf"
+        },
+        {
+          "badge": "Recap",
+          "title": "Chapter 4",
+          "subtitle": "Confidence Intervals",
+          "id": "st2mds-chap4",
+          "pdf": "pdf/st2mds-chap4.pdf"
+        },
+        {
+          "badge": "Recap",
+          "title": "Chapter 5",
+          "subtitle": "Hypothesis Tests on One Sample",
+          "id": "st2mds-chap5",
+          "pdf": "pdf/st2mds-chap5.pdf"
+        },
+        {
+          "badge": "Recap",
+          "title": "Chapter 6",
+          "subtitle": "Hypothesis Tests on Two Samples",
+          "id": "st2mds-chap6",
+          "pdf": "pdf/st2mds-chap6.pdf"
+        },
+        {
+          "badge": "Recap",
+          "title": "Chapter 7",
+          "subtitle": "Chi-Squared Tests",
+          "id": "st2mds-chap7",
+          "pdf": "pdf/st2mds-chap7.pdf"
+        }
+      ]
+    },
+    {
+      "id": "st2adb",
+      "title": "Advanced Databases",
+      "semester": "S7",
+      "category": "cs",
+      "pdf": "pdf/st2adb.pdf"
+    },
+    {
+      "id": "fe2gfi2",
+      "title": "Culture Économique et Financière de l'Ingénieur 2",
+      "semester": "S7",
+      "category": "gf",
+      "pdf": "pdf/fe2gfi2.pdf"
+    },
+    {
+      "id": "st2cxo",
+      "title": "Convex Optimization",
+      "semester": "S8",
+      "category": "math",
+      "pdf": "pdf/st2cxo.pdf"
+    },
+    {
+      "id": "machine-learning-2",
+      "title": "Machine Learning 2",
+      "semester": "S8",
+      "category": "cs",
+      "url": "https://dordns-machine-learning-2.share.connect.posit.cloud/"
+    },
+    {
+      "id": "st2dls8",
+      "title": "Neural Networks and Deep Learning",
+      "semester": "S8",
+      "category": "cs",
+      "pdf": "pdf/st2dls8.pdf"
+    },
+    {
+      "id": "innov-marketing",
+      "title": "Innovation et Marketing",
+      "semester": "S8",
+      "category": "gf",
+      "page": "innov-marketing.html",
+      "pageTitle": "Innovation et Marketing",
+      "items": [
+        {
+          "badge": "Fiche",
+          "title": "Innovation",
+          "id": "innov-marketing-1",
+          "url": "https://hackmd.io/@DorDNS/H1Aa0KHefl"
+        },
+        {
+          "badge": "Fiche",
+          "title": "Marketing Stratégique",
+          "id": "innov-marketing-2",
+          "url": "https://hackmd.io/@DorDNS/SJBE0AKlfl"
+        },
+        {
+          "badge": "Fiche",
+          "title": "Business Model",
+          "id": "innov-marketing-3",
+          "url": "https://hackmd.io/@DorDNS/r1SIV5refl"
+        }
+      ]
+    }
+  ]
+}

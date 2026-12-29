@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Doryan Denis | Study Hub</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
@@ -24,18 +25,18 @@
     <!-- Main Content Wrapper -->
     <div class="content-wrapper">
         <section class="section about-section">
-            <img src="profile-photo.png" alt="Doryan Denis" class="profile-photo">
+            <img src="profile-photo.jpg" width="160" height="160" alt="Doryan Denis" class="profile-photo">
             <div class="info">
                 <h2>About Me</h2>
                 <p>Hello! I am Doryan Denis, a Computer Science student at EFREI Paris.</p>
                 <div class="social-icons">
-                    <a href="https://www.linkedin.com/in/doryan-denis-75b641251/" target="_blank">
+                    <a href="https://www.linkedin.com/in/doryan-denis-75b641251/" target="_blank" rel="noopener noreferrer">
                         <img src="icons/linkedin.png" alt="LinkedIn Icon" class="social-icon">
                     </a>
-                    <a href="https://github.com/DorDNS" target="_blank">
+                    <a href="https://github.com/DorDNS" target="_blank" rel="noopener noreferrer">
                         <img src="icons/github.png" alt="GitHub Icon" class="social-icon">
                     </a>
-                    <a href="https://www.instagram.com/dor_dns/" target="_blank">
+                    <a href="https://www.instagram.com/dor_dns/" target="_blank" rel="noopener noreferrer">
                         <img src="icons/instagram.png" alt="Instagram Icon" class="social-icon">
                     </a>
                 </div>
@@ -47,247 +48,24 @@
         </section>
 
         <section class="section study-section">
-            <h2 style="text-align: center; margin-bottom: 20px;">Study Content</h2>
-            <div class="study-cards">
-                <!-- Mathematics Section -->
-                 <div class="study-card">
-                    <div class="category-label category-math">Mathematics</div>
-                    <span class="semester">S1</span>
-                    <div class="content">
-                        <h3>Analyse 1</h3>
-                    </div>
-                    <a href="pdf/sm101.pdf" target="_blank" class="card-link"></a>
-                </div>
-                <div class="study-card">
-                    <div class="category-label category-math">Mathematics</div>
-                    <span class="semester">S2</span>
-                    <div class="content">
-                        <h3>Algèbre Linéaire</h3>
-                    </div>
-                    <a href="pdf/sm202.pdf" target="_blank" class="card-link"></a>
-                </div>
-                <div class="study-card">
-                    <div class="category-label category-math">Mathematics</div>
-                    <span class="semester">S2</span>
-                    <div class="content">
-                        <h3>Analyse 2</h3>
-                    </div>
-                    <a href="pdf/sm201.pdf" target="_blank" class="card-link"></a>
-                </div>
-                <div class="study-card">
-                    <div class="category-label category-math">Mathematics</div>
-                    <span class="semester">S3</span>
-                    <div class="content">
-                        <h3>Fonctions de Plusieurs Variables</h3>
-                    </div>
-                    <a href="pdf/sm302.pdf" target="_blank" class="card-link"></a>
-                </div>
-                <div class="study-card">
-                    <div class="category-label category-cs">Computer Science</div>
-                    <span class="semester">S3</span>
-                    <div class="content">
-                        <h3>Algorithmique et Structures de Données 2</h3>
-                    </div>
-                    <a href="https://dordns.github.io/algo-sdd2/" target="_blank" class="card-link"></a>
-                </div>
-                <div class="study-card">
-                    <div class="category-label category-cs">Computer Science</div>
-                    <span class="semester">S3</span>
-                    <div class="content">
-                        <h3>Introduction au système Linux</h3>
-                    </div>
-                    <a href="https://dordns.github.io/cours-linux/" target="_blank" class="card-link"></a>
-                </div>
-                <div class="study-card">
-                    <div class="category-label category-math">Mathematics</div>
-                    <span class="semester">S4</span>
-                    <div class="content">
-                        <h3>Modélisation Mathématique</h3>
-                    </div>
-                    <a href="pdf/sm401.pdf" target="_blank" class="card-link"></a>
-                </div>
-                <div class="study-card">
-                    <div class="category-label category-math">Mathematics</div>
-                    <span class="semester">S4</span>
-                    <div class="content">
-                        <h3>Automates Finis et Expressions Rationnelles</h3>
-                    </div>
-                    <a href="pdf/sm402.pdf" target="_blank" class="card-link"></a>
-                </div>
-                <div class="study-card">
-                    <div class="category-label category-math">Mathematics</div>
-                    <span class="semester">S4</span>
-                    <div class="content">
-                        <h3>Analyse de Données</h3>
-                    </div>
-                    <a href="sm403.html" class="card-link"></a>
-                </div>
-                <div class="study-card">
-                    <div class="category-label category-phy">Physics & Electronics</div>
-                    <span class="semester">S4</span>
-                    <div class="content">
-                        <h3>Propagation Électromagnétique</h3>
-                    </div>
-                    <a href="pdf/sp401.pdf" target="_blank" class="card-link"></a>
-                </div>
-                <div class="study-card">
-                    <div class="category-label category-phy">Physics & Electronics</div>
-                    <span class="semester">S4</span>
-                    <div class="content">
-                        <h3>Thermodynamique</h3>
-                    </div>
-                    <a href="pdf/sp402.pdf" target="_blank" class="card-link"></a>
-                </div>
-                <div class="study-card">
-                    <div class="category-label category-phy">Physics & Electronics</div>
-                    <span class="semester">S4</span>
-                    <div class="content">
-                        <h3>Canaux de Transmission</h3>
-                    </div>
-                    <a href="pdf/te403.pdf" target="_blank" class="card-link"></a>
-                </div>
-                <div class="study-card">
-                    <div class="category-label category-math">Mathematics</div>
-                    <span class="semester">S5</span>
-                    <div class="content">
-                        <h3>Mathematics for Cryptography</h3>
-                    </div>
-                    <a href="pdf/sm503m.pdf" target="_blank" class="card-link"></a>
-                </div>
-                <div class="study-card">
-                    <div class="category-label category-cs">Computer Science</div>
-                    <span class="semester">S5</span>
-                    <div class="content">
-                        <h3>Introduction to Machine Learning</h3>
-                    </div>
-                    <a href="https://hackmd.io/@DorDNS/SkxwnuaVyx" target="_blank" class="card-link"></a>
-                </div>
-                <div class="study-card">
-                    <div class="category-label category-cs">Computer Science</div>
-                    <span class="semester">S5</span>
-                    <div class="content">
-                        <h3>Object-Oriented Methods with UML</h3>
-                    </div>
-                    <a href="pdf/ti515m.pdf" target="_blank" class="card-link"></a>
-                </div>
-                <div class="study-card">
-                    <div class="category-label category-cs">Computer Science</div>
-                    <span class="semester">S5</span>
-                    <div class="content">
-                        <h3>Introduction to Cybersecurity</h3>
-                    </div>
-                    <a href="ti530m.html" class="card-link"></a>
-                </div>
-                <div class="study-card">
-                    <div class="category-label category-math">Mathematics</div>
-                    <span class="semester">S6</span>
-                    <div class="content">
-                        <h3>Théorie des Graphes</h3>
-                    </div>
-                    <a href="pdf/sm601.pdf" target="_blank" class="card-link"></a>
-                </div>
-                <div class="study-card">
-                    <div class="category-label category-math">Mathematics</div>
-                    <span class="semester">S6</span>
-                    <div class="content">
-                        <h3>Recherche Opérationnelle</h3>
-                    </div>
-                    <a href="pdf/sm602.pdf" target="_blank" class="card-link"></a>
-                </div>
-                <div class="study-card">
-                    <div class="category-label category-math">Mathematics</div>
-                    <span class="semester">S6</span>
-                    <div class="content">
-                        <h3>Mathématiques pour le Machine Learning</h3>
-                    </div>
-                    <a href="pdf/sm604.pdf" target="_blank" class="card-link"></a>
-                </div>
-                <div class="study-card">
-                    <div class="category-label category-phy">Physics & Electronics</div>
-                    <span class="semester">S6</span>
-                    <div class="content">
-                        <h3>Théorie du Signal 1</h3>
-                    </div>
-                    <a href="pdf/te601.pdf" target="_blank" class="card-link"></a>
-                </div>
-                <div class="study-card">
-                    <div class="category-label category-phy">Physics & Electronics</div>
-                    <span class="semester">S6</span>
-                    <div class="content">
-                        <h3>Systèmes de Transmission</h3>
-                    </div>
-                    <a href="te609.html" class="card-link"></a>
-                </div>
-                <div class="study-card">
-                    <div class="category-label category-gf">General Formation</div>
-                    <span class="semester">S6</span>
-                    <div class="content">
-                        <h3>Culture Économique et Financière de l'Ingénieur 1</h3>
-                    </div>
-                    <a href="pdf/fe607.pdf" target="_blank" class="card-link"></a>
-                </div>
-                <div class="study-card">
-                    <div class="category-label category-math">Mathematics</div>
-                    <span class="semester">S7</span>
-                    <div class="content">
-                        <h3>Mathematics for Data Science</h3>
-                    </div>
-                    <a href="st2mds.html" class="card-link"></a>
-                </div>
-                <div class="study-card">
-                    <div class="category-label category-cs">Computer Science</div>
-                    <span class="semester">S7</span>
-                    <div class="content">
-                        <h3>Advanced Databases</h3>
-                    </div>
-                    <a href="pdf/st2adb.pdf" target="_blank" class="card-link"></a>
-                </div>
-                <div class="study-card">
-                    <div class="category-label category-gf">General Formation</div>
-                    <span class="semester">S7</span>
-                    <div class="content">
-                        <h3>Culture Économique et Financière de l'Ingénieur 2</h3>
-                    </div>
-                    <a href="pdf/fe2gfi2.pdf" target="_blank" class="card-link"></a>
-                </div>
-                <div class="study-card">
-                    <div class="category-label category-math">Mathematics</div>
-                    <span class="semester">S8</span>
-                    <div class="content">
-                        <h3>Convex Optimization</h3>
-                    </div>
-                    <a href="pdf/st2cxo.pdf" target="_blank" class="card-link"></a>
-                </div>
-                <div class="study-card">
-                    <div class="category-label category-cs">Computer Science</div>
-                    <span class="semester">S8</span>
-                    <div class="content">
-                        <h3>Machine Learning 2</h3>
-                    </div>
-                    <a href="https://dordns-machine-learning-2.share.connect.posit.cloud/" target="_blank" class="card-link"></a>
-                </div>
-                <div class="study-card">
-                    <div class="category-label category-cs">Computer Science</div>
-                    <span class="semester">S8</span>
-                    <div class="content">
-                        <h3>Neural Networks and Deep Learning</h3>
-                    </div>
-                    <a href="pdf/st2dls8.pdf" target="_blank" class="card-link"></a>
-                </div>
-                <div class="study-card">
-                    <div class="category-label category-gf">General Formation</div>
-                    <span class="semester">S8</span>
-                    <div class="content">
-                        <h3>Innovation et Marketing</h3>
-                    </div>
-                    <a href="innov-marketing.html" class="card-link"></a>
-                </div>
+            <h2>Study Content</h2>
+            <div class="toolbar">
+                <input type="search" id="search" placeholder="Search a course" aria-label="Search a course">
+                <select id="filter-category" aria-label="Category">
+                    <option value="">All categories</option>
+                </select>
+                <select id="filter-semester" aria-label="Semester">
+                    <option value="">All semesters</option>
+                </select>
+            </div>
+            <div class="study-cards" id="cards" data-view="home"></div>
+            <p id="empty" class="empty" hidden>No course matches your search.</p>
         </section>
     </div>
 
     <!-- Footer -->
     <footer>
-        <p>&copy; 2023 Doryan Denis. All rights reserved.</p>
+        <p>&copy; 2026 Doryan Denis. All rights reserved.</p>
     </footer>
     <script src="js/scripts.js"></script>
 </body>

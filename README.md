@@ -29,6 +29,10 @@ Welcome to **Study Hub**, a comprehensive resource for students to access study 
 > 
 > [https://dordns.github.io/StudyHub/](https://dordns.github.io/StudyHub/)
 
+## Updating content
+
+The cards are generated from `data/catalog.json`. Course sources are edited from `admin.html`, see [SETUP.md](SETUP.md).
+
 ## Author
 
 **Doryan Denis** - Computer Science student at EFREI Paris.

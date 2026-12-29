@@ -1,0 +1,20 @@
+{
+  "name": "studyhub-editor",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/app.js --bundle --minify --format=esm --legal-comments=eof --outfile=../js/admin.bundle.js"
+  },
+  "dependencies": {
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-markdown": "6.5.3",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/legacy-modes": "6.5.5",
+    "@codemirror/search": "6.7.3",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.5",
+    "@lezer/highlight": "1.2.5"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

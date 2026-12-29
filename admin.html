@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self'; connect-src 'self' https://api.github.com; frame-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="no-referrer">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Study Hub | Éditeur</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="icon" type="image/png" href="icons/icon.png">
+</head>
+
+<body>
+    <header>
+        <a href="index.html">Study Hub</a>
+        <span>Éditeur des sources</span>
+        <button id="logout" type="button" hidden>Se déconnecter</button>
+    </header>
+
+    <p id="message" role="status" hidden></p>
+
+    <form id="login">
+        <h1>Connexion</h1>
+        <p>Un jeton GitHub à accès limité est demandé. Il reste seulement en mémoire : recharger ou fermer la page l'efface.</p>
+        <label>Compte GitHub <input id="owner" value="DorDNS" autocomplete="username" required></label>
+        <label>Dépôt privé des sources <input id="source-repo" value="StudyHub-sources" required></label>
+        <label>Jeton <input id="token" type="password" autocomplete="current-password" required></label>
+        <button type="submit">Ouvrir l'éditeur</button>
+    </form>
+
+    <main id="app" hidden>
+        <aside>
+            <input id="doc-search" type="search" placeholder="Chercher une fiche" aria-label="Chercher une fiche">
+            <button id="new-toggle" type="button">Nouvelle fiche</button>
+            <form id="new-form" hidden>
+                <label>Identifiant <input id="new-id" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="st2nosql" required></label>
+                <label>Titre <input id="new-title" required></label>
+                <label>Rattacher à <select id="new-parent"></select></label>
+                <label>Semestre <input id="new-semester" pattern="S[0-9]{1,2}" value="S9"></label>
+                <label>Catégorie
+                    <select id="new-category">
+                        <option value="cs">Computer Science</option>
+                        <option value="math">Mathematics</option>
+                        <option value="phy">Physics &amp; Electronics</option>
+                        <option value="gf">General Formation</option>
+                    </select>
+                </label>
+                <button type="submit">Créer</button>
+            </form>
+            <ul id="doc-list"></ul>
+        </aside>
+
+        <section id="editor" hidden>
+            <div class="bar">
+                <h1 id="doc-title"></h1>
+                <a id="pdf-link" target="_blank" rel="noopener">Ouvrir le PDF publié</a>
+                <button id="preview-toggle" type="button">Aperçu</button>
+            </div>
+            <div class="bar">
+                <label>Format
+                    <select id="format">
+                        <option value="latex">LaTeX</option>
+                        <option value="typst">Typst</option>
+                        <option value="markdown">Markdown</option>
+                    </select>
+                </label>
+                <label id="engine-label">Moteur
+                    <select id="engine">
+                        <option value="pdflatex">pdfLaTeX</option>
+                        <option value="xelatex">XeLaTeX</option>
+                        <option value="lualatex">LuaLaTeX</option>
+                    </select>
+                </label>
+                <label>Fichier <select id="file"></select></label>
+                <button id="save" type="button">Enregistrer et compiler</button>
+            </div>
+            <p id="switch-warning" class="warning" hidden></p>
+            <div id="code"></div>
+            <div class="bar">
+                <label>Importer dans l'éditeur <input id="import" type="file" accept=".tex,.typ,.md"></label>
+                <label>Ajouter des pièces jointes <input id="attach" type="file" multiple></label>
+            </div>
+            <div class="bar">
+                <label>Sauvegardes <select id="backups"></select></label>
+                <button id="restore" type="button">Charger la sauvegarde</button>
+                <button id="rebuild-status" type="button">Actualiser l'état</button>
+            </div>
+            <p id="build-state"></p>
+            <button id="goto" type="button" hidden></button>
+            <pre id="build-log" hidden></pre>
+            <iframe id="preview" title="PDF publié" hidden></iframe>
+        </section>
+    </main>
+
+    <script type="module" src="js/admin.bundle.js"></script>
+</body>
+
+</html>

@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Systèmes de Transmission</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
@@ -24,29 +25,14 @@
     <!-- Main Content Wrapper -->
     <div class="content-wrapper">
         <section class="section study-section">
-            <h2>Systèmes de Transmission</h2>
-            <div class="study-cards">
-                <div class="study-card">
-                    <div class="category-label">Fiche</div>
-                    <div class="content">
-                        <h3>Fiche Méthodes</h3>
-                    </div>
-                    <a href="pdf/te609-methodes.pdf" target="_blank" class="card-link"></a>
-                </div>
-                <div class="study-card">
-                    <div class="category-label">Fiche</div>
-                    <div class="content">
-                        <h3>Formulaire</h3>
-                    </div>
-                    <a href="pdf/te609.pdf" target="_blank" class="card-link"></a>
-                </div>
-            </div>
+            <h2 id="course-title">Systèmes de Transmission</h2>
+            <div class="study-cards" id="cards" data-view="course" data-course="te609"></div>
         </section>
     </div>
 
     <!-- Footer -->
     <footer>
-        <p>&copy; 2023 Doryan Denis. All rights reserved.</p>
+        <p>&copy; 2026 Doryan Denis. All rights reserved.</p>
     </footer>
     <script src="js/scripts.js"></script>
 </body>
