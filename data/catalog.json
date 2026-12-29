@@ -5,70 +5,80 @@
       "title": "Analyse 1",
       "semester": "S1",
       "category": "math",
-      "pdf": "pdf/sm101.pdf"
+      "pdf": "pdf/sm101.pdf",
+      "kind": "methods"
     },
     {
       "id": "sm102",
       "title": "Algèbre Générale",
       "semester": "S1",
       "category": "math",
-      "pdf": "pdf/sm102.pdf"
+      "pdf": "pdf/sm102.pdf",
+      "kind": "methods"
     },
     {
       "id": "sp107",
       "title": "Physique Générale",
       "semester": "S1",
       "category": "phy",
-      "pdf": "pdf/sp107.pdf"
+      "pdf": "pdf/sp107.pdf",
+      "kind": "handout"
     },
     {
       "id": "sm202",
       "title": "Algèbre Linéaire",
       "semester": "S2",
       "category": "math",
-      "pdf": "pdf/sm202.pdf"
+      "pdf": "pdf/sm202.pdf",
+      "kind": "methods"
     },
     {
       "id": "sm201",
       "title": "Analyse 2",
       "semester": "S2",
       "category": "math",
-      "pdf": "pdf/sm201.pdf"
+      "pdf": "pdf/sm201.pdf",
+      "kind": "methods"
     },
     {
       "id": "sm302",
       "title": "Fonctions de Plusieurs Variables",
       "semester": "S3",
       "category": "math",
-      "pdf": "pdf/sm302.pdf"
+      "pdf": "pdf/sm302.pdf",
+      "kind": "methods"
     },
     {
       "id": "algo-sdd2",
       "title": "Algorithmique et Structures de Données 2",
       "semester": "S3",
       "category": "cs",
-      "url": "https://dordns.github.io/algo-sdd2/"
+      "url": "https://dordns.github.io/algo-sdd2/",
+      "kind": "online"
     },
     {
       "id": "cours-linux",
       "title": "Introduction au système Linux",
       "semester": "S3",
       "category": "cs",
-      "url": "https://dordns.github.io/cours-linux/"
+      "url": "https://dordns.github.io/cours-linux/",
+      "kind": "online"
     },
     {
       "id": "sm401",
       "title": "Modélisation Mathématique",
       "semester": "S4",
       "category": "math",
-      "pdf": "pdf/sm401.pdf"
+      "pdf": "pdf/sm401.pdf",
+      "kind": "methods"
     },
     {
       "id": "sm402",
       "title": "Automates Finis et Expressions Rationnelles",
       "semester": "S4",
       "category": "math",
-      "pdf": "pdf/sm402.pdf"
+      "pdf": "pdf/sm402.pdf",
+      "kind": "revision"
     },
     {
       "id": "sm403",
@@ -82,13 +92,15 @@
           "badge": "Fiche",
           "title": "Fiche Méthodes",
           "id": "sm403-methodes",
-          "pdf": "pdf/sm403-methodes.pdf"
+          "pdf": "pdf/sm403-methodes.pdf",
+          "kind": "methods"
         },
         {
           "badge": "Fiche",
           "title": "Formulaire",
           "id": "sm403",
-          "pdf": "pdf/sm403.pdf"
+          "pdf": "pdf/sm403.pdf",
+          "kind": "formulas"
         }
       ]
     },
@@ -103,13 +115,15 @@
           "badge": "Fiche",
           "title": "Fiche Méthodes",
           "id": "sp401",
-          "pdf": "pdf/sp401.pdf"
+          "pdf": "pdf/sp401.pdf",
+          "kind": "methods"
         },
         {
           "badge": "Cours",
           "title": "Polycopié",
           "id": "sp401-poly",
-          "pdf": "pdf/sp401-poly.pdf"
+          "pdf": "pdf/sp401-poly.pdf",
+          "kind": "handout"
         }
       ]
     },
@@ -118,21 +132,24 @@
       "title": "Thermodynamique",
       "semester": "S4",
       "category": "phy",
-      "pdf": "pdf/sp402.pdf"
+      "pdf": "pdf/sp402.pdf",
+      "kind": "formulas"
     },
     {
       "id": "te403",
       "title": "Canaux de Transmission",
       "semester": "S4",
       "category": "phy",
-      "pdf": "pdf/te403.pdf"
+      "pdf": "pdf/te403.pdf",
+      "kind": "formulas"
     },
     {
       "id": "sm503m",
       "title": "Mathematics for Cryptography",
       "semester": "S5",
       "category": "math",
-      "pdf": "pdf/sm503m.pdf"
+      "pdf": "pdf/sm503m.pdf",
+      "kind": "methods"
     },
     {
       "id": "intro-ml",
@@ -145,15 +162,18 @@
           "badge": "Notes",
           "title": "Notes HackMD",
           "id": "intro-ml",
-          "url": "https://hackmd.io/@DorDNS/SkxwnuaVyx"
+          "url": "https://hackmd.io/@DorDNS/SkxwnuaVyx",
+          "kind": "notes"
         },
         {
           "badge": "Cours",
           "title": "Polycopié",
           "id": "intro-ml-poly",
-          "pdf": "pdf/intro-ml-poly.pdf"
+          "pdf": "pdf/intro-ml-poly.pdf",
+          "kind": "handout"
         }
-      ]
+      ],
+      "code": "TI508M"
     },
     {
       "id": "ti515m",
@@ -166,13 +186,15 @@
           "badge": "Récap",
           "title": "Récapitulatif UML",
           "id": "ti515m",
-          "pdf": "pdf/ti515m.pdf"
+          "pdf": "pdf/ti515m.pdf",
+          "kind": "recap"
         },
         {
           "badge": "Cours",
           "title": "Polycopié",
           "id": "ti515m-poly",
-          "pdf": "pdf/ti515m-poly.pdf"
+          "pdf": "pdf/ti515m-poly.pdf",
+          "kind": "handout"
         }
       ]
     },
@@ -373,35 +395,40 @@
           "id": "ti530m-27",
           "url": "https://hackmd.io/@DorDNS/Bye-O_2EJe"
         }
-      ]
+      ],
+      "list": "modules"
     },
     {
       "id": "sm601",
       "title": "Théorie des Graphes",
       "semester": "S6",
       "category": "math",
-      "pdf": "pdf/sm601.pdf"
+      "pdf": "pdf/sm601.pdf",
+      "kind": "revision"
     },
     {
       "id": "sm602",
       "title": "Recherche Opérationnelle",
       "semester": "S6",
       "category": "math",
-      "pdf": "pdf/sm602.pdf"
+      "pdf": "pdf/sm602.pdf",
+      "kind": "methods"
     },
     {
       "id": "sm604",
       "title": "Mathématiques pour le Machine Learning",
       "semester": "S6",
       "category": "math",
-      "pdf": "pdf/sm604.pdf"
+      "pdf": "pdf/sm604.pdf",
+      "kind": "methods"
     },
     {
       "id": "te601",
       "title": "Théorie du Signal 1",
       "semester": "S6",
       "category": "phy",
-      "pdf": "pdf/te601.pdf"
+      "pdf": "pdf/te601.pdf",
+      "kind": "methods"
     },
     {
       "id": "te609",
@@ -415,19 +442,22 @@
           "badge": "Fiche",
           "title": "Fiche Méthodes",
           "id": "te609-methodes",
-          "pdf": "pdf/te609-methodes.pdf"
+          "pdf": "pdf/te609-methodes.pdf",
+          "kind": "methods"
         },
         {
           "badge": "Fiche",
           "title": "Formulaire",
           "id": "te609",
-          "pdf": "pdf/te609.pdf"
+          "pdf": "pdf/te609.pdf",
+          "kind": "formulas"
         },
         {
           "badge": "Cours",
           "title": "Polycopié",
           "id": "te609-poly",
-          "pdf": "pdf/te609-poly.pdf"
+          "pdf": "pdf/te609-poly.pdf",
+          "kind": "handout"
         }
       ]
     },
@@ -436,7 +466,8 @@
       "title": "Culture Économique et Financière de l'Ingénieur 1",
       "semester": "S6",
       "category": "gf",
-      "pdf": "pdf/fe607.pdf"
+      "pdf": "pdf/fe607.pdf",
+      "kind": "revision"
     },
     {
       "id": "st2mds",
@@ -495,35 +526,40 @@
           "id": "st2mds-chap7",
           "pdf": "pdf/st2mds-chap7.pdf"
         }
-      ]
+      ],
+      "list": "chapters"
     },
     {
       "id": "st2adb",
       "title": "Advanced Databases",
       "semester": "S7",
       "category": "cs",
-      "pdf": "pdf/st2adb.pdf"
+      "pdf": "pdf/st2adb.pdf",
+      "kind": "handout"
     },
     {
       "id": "fe2gfi2",
       "title": "Culture Économique et Financière de l'Ingénieur 2",
       "semester": "S7",
       "category": "gf",
-      "pdf": "pdf/fe2gfi2.pdf"
+      "pdf": "pdf/fe2gfi2.pdf",
+      "kind": "revision"
     },
     {
       "id": "st2cxo",
       "title": "Convex Optimization",
       "semester": "S8",
       "category": "math",
-      "pdf": "pdf/st2cxo.pdf"
+      "pdf": "pdf/st2cxo.pdf",
+      "kind": "methods"
     },
     {
       "id": "machine-learning-2",
       "title": "Machine Learning 2",
       "semester": "S8",
       "category": "cs",
-      "url": "https://dordns-machine-learning-2.share.connect.posit.cloud/"
+      "url": "https://dordns-machine-learning-2.share.connect.posit.cloud/",
+      "kind": "online"
     },
     {
       "id": "st2dls8",
@@ -536,13 +572,15 @@
           "badge": "Fiche",
           "title": "Fiche Méthodes",
           "id": "st2dls8",
-          "pdf": "pdf/st2dls8.pdf"
+          "pdf": "pdf/st2dls8.pdf",
+          "kind": "methods"
         },
         {
           "badge": "Cours",
           "title": "Polycopié",
           "id": "st2dls8-poly",
-          "pdf": "pdf/st2dls8-poly.pdf"
+          "pdf": "pdf/st2dls8-poly.pdf",
+          "kind": "handout"
         }
       ]
     },
