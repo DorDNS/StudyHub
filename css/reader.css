@@ -1,0 +1,30 @@
+.reader { max-width: 1100px; margin: 0 auto; padding: 0 28px 80px; }
+.reader .head { border-bottom: 2px solid var(--ink); padding: 20px 0 18px; margin-bottom: 24px; }
+.reader .head h1 { margin: 10px 0 0; font-size: 36px; line-height: 1.12; letter-spacing: -0.02em; }
+.reader .layout { display: flex; gap: 36px; align-items: flex-start; }
+.reader aside { flex: 0 0 230px; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; font-size: 14px; }
+.reader aside ul { list-style: none; margin: 6px 0 20px; padding: 0; }
+.reader aside li a { display: block; padding: 5px 0; color: var(--ink); text-decoration: none; }
+.reader aside li a:hover { text-decoration: underline; }
+.reader aside .l2 { padding-left: 12px; }
+.reader aside .l3 { padding-left: 24px; color: var(--soft); }
+.reader .sibling { display: flex; flex-direction: column; padding: 10px 12px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); text-decoration: none; }
+.reader .sibling small { color: var(--soft); }
+.reader .paper { flex: 1; min-width: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 32px 40px; }
+.reader .action { min-height: 44px; padding: 0 14px; border: 1px solid var(--ink); border-radius: 8px; background: #fff; font: inherit; font-weight: 600; cursor: pointer; margin-bottom: 16px; }
+.reader .sem { font: 600 14px 'Azeret Mono', monospace; margin-left: 8px; border-bottom: 5px solid var(--sem, #888); }
+.slide-bar { display: none; }
+.presenting .head, .presenting aside, .presenting .topbar { display: none; }
+.presenting .reader { max-width: none; padding: 0; }
+.presenting .paper { border: 0; border-radius: 0; min-height: 100vh; padding: 6vh 10vw 100px; }
+.presenting .note { font-size: 22px; }
+.presenting .off { display: none !important; }
+.presenting .slide-bar { display: flex; position: fixed; bottom: 0; left: 0; right: 0; justify-content: center; gap: 16px; align-items: center; padding: 10px; background: #f7f8f7; border-top: 1px solid var(--line); }
+.slide-bar .action { margin: 0; }
+@media (max-width: 760px) {
+    .reader { padding: 0 16px 60px; }
+    .reader .layout { flex-direction: column; }
+    .reader aside { position: static; flex: none; width: 100%; max-height: none; }
+    .reader .paper { width: 100%; box-sizing: border-box; padding: 20px 16px; }
+}
+.reader .brand { font-weight: 800; font-size: 20px; }

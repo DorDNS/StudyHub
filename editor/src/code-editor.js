@@ -6,17 +6,21 @@ import { highlightSelectionMatches, search, searchKeymap } from "@codemirror/sea
 
 // Placé dans un shadow DOM : CodeMirror utilise alors des feuilles de style construites,
 // ce qui évite d'autoriser les styles en ligne dans la politique de sécurité.
-export function createEditor(host, onSave) {
+export function createEditor(host, onSave, onChange) {
     const root = host.attachShadow({ mode: "open" });
+    let silent = false;
     const view = new EditorView({ root, parent: root });
     const theme = EditorView.theme({
-        "&": { height: "65vh", backgroundColor: "#fff", border: "1px solid #c5d3e0", borderRadius: "8px", fontSize: "0.9rem" },
-        ".cm-scroller": { fontFamily: "ui-monospace, Menlo, Consolas, monospace", lineHeight: "1.5" },
+        "&": { height: "100%", backgroundColor: "#fff", fontSize: "13px" },
+        "&.cm-focused": { outline: "none" },
+        ".cm-gutters": { backgroundColor: "#fff", border: "none", color: "#8a968f" },
+        ".cm-scroller": { fontFamily: "'Azeret Mono', ui-monospace, Menlo, monospace", lineHeight: "1.7" },
     });
 
     return {
         // Nouveau document : l'historique d'annulation repart de zéro
         set(text, language, hint = "") {
+            silent = true;
             view.setState(EditorState.create({
                 doc: text,
                 extensions: [
@@ -24,12 +28,14 @@ export function createEditor(host, onSave) {
                     highlightSelectionMatches(), search({ top: true }), EditorView.lineWrapping,
                     syntaxHighlighting(defaultHighlightStyle), language, placeholder(hint), theme,
                     EditorView.contentAttributes.of({ "aria-label": "Code source", spellcheck: "false" }),
+                    EditorView.updateListener.of((u) => { if (u.docChanged && !silent) onChange(); }),
                     keymap.of([
                         { key: "Mod-s", run: () => { onSave(); return true; } },
                         ...searchKeymap, ...historyKeymap, ...defaultKeymap, indentWithTab,
                     ]),
                 ],
             }));
+            silent = false;
         },
         get: () => view.state.doc.toString(),
         goToLine(number) {

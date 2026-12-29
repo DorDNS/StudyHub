@@ -24,6 +24,9 @@ ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 CATEGORIES = {"math", "cs", "phy", "gf"}
 ENGINES = {"pdflatex": "-pdf", "xelatex": "-pdfxe", "lualatex": "-pdflua"}
 MAX_PDF = 50 * 1024 * 1024
+MAX_FILE = 10 * 1024 * 1024
+ASSET = re.compile(r"[\w.-]+\.(png|jpe?g|gif|webp|svg)", re.I)
+TOOLS = Path(__file__).resolve().parent
 
 
 def git(repo, *args):
@@ -48,8 +51,6 @@ def command(meta, work):
     fmt = meta.get("format")
     if fmt == "typst":
         return ["typst", "compile", "--root", ".", "main.typ", "main.pdf"]
-    if fmt == "markdown":
-        return ["pandoc", "main.md", "--pdf-engine=typst", "-o", "main.pdf"]
     if fmt == "latex":
         # Shell escape restreint (défaut de TeX Live) : nécessaire à minted, limité à une liste blanche
         latexmk = ["latexmk", "-norc", ENGINES[meta.get("engine", "pdflatex")],
@@ -68,22 +69,37 @@ def ignore(folder, names):
 
 
 def compile_doc(folder, out):
+    """Retourne (réussite, journal, fiche, format). Le Markdown devient une page web, le reste un PDF."""
+    doc_id = folder.name
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp) / "doc"
         shutil.copytree(folder, work, ignore=ignore)
+        fmt = None
         try:
             meta = json.loads((work / "doc.json").read_text(encoding="utf-8"))
-            (work / "main.pdf").unlink(missing_ok=True)
-            result = subprocess.run(command(meta, work), cwd=work, stdout=subprocess.PIPE,
+            fmt = meta.get("format")
+            if fmt == "markdown":
+                result_file = Path(tmp) / "note.json"
+                assets = Path(tmp) / "assets"
+                run = ["node", str(TOOLS / "md-render.mjs"), str(work), str(result_file), str(assets), doc_id]
+            else:
+                result_file = work / "main.pdf"
+                result_file.unlink(missing_ok=True)
+                run = command(meta, work)
+            result = subprocess.run(run, cwd=work, stdout=subprocess.PIPE,
                                     stderr=subprocess.STDOUT, timeout=900)
             log = result.stdout.decode("utf-8", "replace")
-            ok = result.returncode == 0 and (work / "main.pdf").is_file()
+            ok = result.returncode == 0 and result_file.is_file()
         except (OSError, ValueError, KeyError, AttributeError, subprocess.TimeoutExpired) as error:
-            return False, str(error), {}
-        if ok:
-            shutil.copy(work / "main.pdf", out)
+            return False, str(error), {}, fmt
+        if ok and fmt == "markdown":
+            shutil.copy(result_file, out / f"{doc_id}.note.json")
+            if assets.is_dir():
+                shutil.copytree(assets, out / f"{doc_id}.files", dirs_exist_ok=True)
+        elif ok:
+            shutil.copy(result_file, out / f"{doc_id}.pdf")
         fiche = meta.get("fiche")
-        return ok, "" if ok else log[-6000:], fiche if isinstance(fiche, dict) else {}
+        return ok, "" if ok else log[-6000:], fiche if isinstance(fiche, dict) else {}, fmt
 
 
 def documents():
@@ -106,11 +122,11 @@ def compile_all():
             except (ValueError, KeyError, TypeError):
                 pass
         print(f"Compilation de {doc_id}", flush=True)
-        ok, log, fiche = compile_doc(folder, OUT / f"{doc_id}.pdf")
+        ok, log, fiche, fmt = compile_doc(folder, OUT)
         if not ok:
             print(log)
         results[doc_id] = {
-            "ok": ok, "files": files, "log": log, "fiche": fiche,
+            "ok": ok, "files": files, "log": log, "fiche": fiche, "format": fmt,
             "date": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         }
     (OUT / "results.json").write_text(json.dumps(results), encoding="utf-8")
@@ -127,18 +143,34 @@ def text(value, fallback):
     return value.strip()[:200] if isinstance(value, str) and value.strip() else fallback
 
 
-def add_to_catalog(catalog, doc_id, fiche):
+def link_to(entry, doc_id, note):
+    """Fait pointer une entrée du catalogue vers la page web ou le PDF."""
+    old = entry.get("url", "")
+    if old and not old.startswith("note.html"):
+        entry["previousUrl"] = old  # l'ancien lien externe reste noté
+    entry.pop("url", None)
+    entry.pop("pdf", None)
+    if note:
+        entry["url"] = f"note.html?id={doc_id}"
+    else:
+        entry["pdf"] = f"pdf/{doc_id}.pdf"
+
+
+def add_to_catalog(catalog, doc_id, fiche, note=False):
     fiches = catalog["fiches"]
     for top in fiches:
         for entry in [top, *top.get("items", [])]:
             if entry.get("id") == doc_id and "items" not in entry:
-                entry["pdf"] = f"pdf/{doc_id}.pdf"
-                if "url" in entry:  # le PDF remplace l'ancien lien externe
-                    entry["previousUrl"] = entry.pop("url")
+                link_to(entry, doc_id, note)
                 return
-    entry = {"id": doc_id, "title": text(fiche.get("title"), doc_id), "pdf": f"pdf/{doc_id}.pdf"}
-    group = next((f for f in fiches if f.get("id") == fiche.get("parent") and "items" in f), None)
+    entry = {"id": doc_id, "title": text(fiche.get("title"), doc_id)}
+    link_to(entry, doc_id, note)
+    group = next((f for f in fiches if f.get("id") == fiche.get("parent")), None)
     if group:
+        if "items" not in group:  # la matière n'avait qu'un document : elle devient un groupe
+            first = {key: group.pop(key) for key in ("pdf", "url", "previousUrl", "kind") if key in group}
+            group["items"] = [{"badge": "Fiche", "id": group["id"], "title": "Fiche", **first}]
+            group.setdefault("pageTitle", group["title"])
         group["items"].append({"badge": "Fiche", **entry})
     else:
         semester = text(fiche.get("semester"), "S9")
@@ -146,6 +178,39 @@ def add_to_catalog(catalog, doc_id, fiche):
         fiches.append({**entry,
                        "semester": semester if re.fullmatch(r"S\d{1,2}", semester) else "S9",
                        "category": category if category in CATEGORIES else "cs"})
+
+
+def small_file(path):
+    return not path.is_symlink() and path.is_file() and path.stat().st_size <= MAX_FILE
+
+
+def valid_output(doc_id, result):
+    if result.get("format") != "markdown":
+        return valid_pdf(OUT / f"{doc_id}.pdf")
+    note = OUT / f"{doc_id}.note.json"
+    if not small_file(note):
+        return False
+    try:
+        return isinstance(json.loads(note.read_text(encoding="utf-8")).get("html"), str)
+    except (ValueError, AttributeError):
+        return False
+
+
+def copy_output(doc_id, note):
+    """Copie le résultat dans le site ; retire l'autre forme de la même fiche."""
+    assets = SITE / "notes" / doc_id
+    shutil.rmtree(assets, ignore_errors=True)
+    if not note:
+        (SITE / "notes" / f"{doc_id}.json").unlink(missing_ok=True)
+        shutil.copyfile(OUT / f"{doc_id}.pdf", SITE / "pdf" / f"{doc_id}.pdf")
+        return
+    shutil.copyfile(OUT / f"{doc_id}.note.json", SITE / "notes" / f"{doc_id}.json")
+    source = OUT / f"{doc_id}.files"
+    if source.is_dir() and not source.is_symlink():
+        for file in source.iterdir():
+            if ASSET.fullmatch(file.name) and small_file(file):
+                assets.mkdir(exist_ok=True)
+                shutil.copyfile(file, assets / file.name)
 
 
 def publish_site(results):
@@ -156,11 +221,13 @@ def publish_site(results):
         path = SITE / "data" / "catalog.json"
         catalog = json.loads(path.read_text(encoding="utf-8"))
         (SITE / "pdf").mkdir(exist_ok=True)
+        (SITE / "notes").mkdir(exist_ok=True)
         for doc_id, result in results.items():
-            shutil.copyfile(OUT / f"{doc_id}.pdf", SITE / "pdf" / f"{doc_id}.pdf")
-            add_to_catalog(catalog, doc_id, result["fiche"])
+            note = result.get("format") == "markdown"
+            copy_output(doc_id, note)
+            add_to_catalog(catalog, doc_id, result["fiche"], note)
         path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        git(SITE, "add", "pdf", "data/catalog.json")
+        git(SITE, "add", "--all", "pdf", "data/catalog.json", *(["notes"] if any((SITE / "notes").iterdir()) or git(SITE, "ls-files", "notes") else []))
         if not git(SITE, "status", "--porcelain").strip():
             return
         git(SITE, "commit", "-m", "fiches : mise à jour de " + ", ".join(sorted(results)))
@@ -179,7 +246,7 @@ def publish():
     if not results:
         print("Rien à publier.")
         return
-    good = {i: r for i, r in results.items() if r["ok"] and valid_pdf(OUT / f"{i}.pdf")}
+    good = {i: r for i, r in results.items() if r["ok"] and valid_output(i, r)}
     if good:
         publish_site(good)
     for doc_id, result in results.items():
@@ -195,5 +262,41 @@ def publish():
         raise SystemExit("Au moins une fiche n'a pas compilé.")
 
 
+# ---------- Aperçu à la demande (branche « preview » du dépôt privé) : rien n'est publié ----------
+
+def preview_request():
+    request = json.loads((SOURCES / "preview" / "request.json").read_text(encoding="utf-8"))
+    doc_id, nonce = request.get("id"), request.get("nonce")
+    if not (isinstance(doc_id, str) and ID.fullmatch(doc_id) and isinstance(nonce, str) and len(nonce) < 80):
+        raise SystemExit("Demande d'aperçu invalide.")
+    return doc_id, nonce
+
+
+def preview():
+    OUT.mkdir(parents=True, exist_ok=True)
+    doc_id, nonce = preview_request()
+    ok, log, _, _ = compile_doc(dict(documents())[doc_id], OUT)
+    (OUT / "result.json").write_text(json.dumps({"id": doc_id, "nonce": nonce, "ok": ok, "log": log}), encoding="utf-8")
+
+
+def preview_save():
+    doc_id, nonce = preview_request()
+    folder = SOURCES / "preview"
+    for old in [*folder.glob("*.pdf"), folder / "result.json"]:
+        old.unlink(missing_ok=True)
+    result = json.loads((OUT / "result.json").read_text(encoding="utf-8"))
+    result["ok"] = bool(result.get("ok")) and valid_pdf(OUT / f"{doc_id}.pdf")
+    result["nonce"], result["id"] = nonce, doc_id
+    if result["ok"]:
+        shutil.copyfile(OUT / f"{doc_id}.pdf", folder / f"{doc_id}.pdf")
+    (folder / "result.json").write_text(json.dumps(result, ensure_ascii=False) + "\n", encoding="utf-8")
+    git(SOURCES, "add", "--all", "preview")
+    git(SOURCES, "commit", "-m", f"aperçu compilé : {doc_id}")
+    try:
+        git(SOURCES, "push", "origin", "HEAD:preview")
+    except subprocess.CalledProcessError:
+        print("Une demande plus récente a remplacé celle-ci.")
+
+
 if __name__ == "__main__":
-    {"compile": compile_all, "publish": publish}[sys.argv[1]]()
+    {"compile": compile_all, "publish": publish, "preview": preview, "preview-save": preview_save}[sys.argv[1]]()

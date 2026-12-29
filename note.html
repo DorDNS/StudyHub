@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'; frame-src https:; base-uri 'none'; form-action 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fiche | StudyHub</title>
+    <meta name="description" content="Fiche de cours de Doryan Denis, étudiant à l’EFREI Paris.">
+    <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@500;600&amp;family=Schibsted+Grotesk:wght@400;500;600;800&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/site.css">
+    <link rel="stylesheet" href="vendor/katex/katex.min.css">
+    <link rel="stylesheet" href="vendor/pseudocode.min.css">
+    <link rel="stylesheet" href="css/note.css">
+    <link rel="stylesheet" href="css/reader.css">
+    <link rel="icon" type="image/png" href="icons/icon.png">
+    <script src="js/note.bundle.js" defer></script>
+</head>
+
+<body>
+    <div class="reader">
+        <header class="top topbar">
+            <a class="brand" href="index.html">StudyHub</a>
+            <div class="lang" role="group" aria-label="Langue">
+                <button type="button" data-lang="fr" aria-pressed="true">FR</button>
+                <button type="button" data-lang="en" aria-pressed="false">EN</button>
+            </div>
+        </header>
+        <div class="head">
+            <div id="badges" class="badges"></div>
+            <h1 id="title"></h1>
+            <a id="parent"></a>
+        </div>
+        <div class="layout">
+            <aside>
+                <button id="slides" class="action" type="button" hidden>Diaporama</button>
+                <div id="tags"></div>
+                <nav id="toc-box" aria-labelledby="toc-title" hidden>
+                    <strong id="toc-title">Sommaire</strong>
+                    <ul id="toc"></ul>
+                </nav>
+                <nav id="siblings"></nav>
+            </aside>
+            <main class="paper"><article id="note" class="note"></article></main>
+        </div>
+    </div>
+    <div class="slide-bar">
+        <button id="slide-previous" class="action" type="button" aria-label="Page précédente">&lt;</button>
+        <span id="slide-number"></span>
+        <button id="slide-next" class="action" type="button" aria-label="Page suivante">&gt;</button>
+    </div>
+</body>
+
+</html>

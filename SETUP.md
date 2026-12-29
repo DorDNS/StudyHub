@@ -61,6 +61,20 @@ politique de sécurité (CSP) sur les pages ; aucune dépendance chargée depuis
 - L'image `texlive/texlive:latest` n'est pas figée.
 - Les polices viennent de Google Fonts, qui reçoit donc l'adresse IP des visiteurs.
 
+## Aperçus, fiches Markdown et import HackMD
+
+- **Typst** : aperçu en direct dans le navigateur. Si une fiche utilise un nouveau paquet :
+  `python3 tools/typst-packages.py "/chemin/vers/StudyHub-sources"`, puis commit et push.
+- **Markdown** : aperçu en direct, syntaxe HackMD. La publication crée une page `note.html?id=...`
+  (pas de PDF). Non pris en charge : `fretboard`. PlantUML est dessiné par `www.plantuml.com`,
+  qui reçoit donc le texte du diagramme.
+- **LaTeX** : bouton "Compiler". Copiez `tools/workflows/preview.yml` dans
+  `StudyHub-sources/.github/workflows/`, puis commit et push. L'aperçu passe par la branche
+  `preview` du dépôt privé et ne publie rien.
+- **Importer HackMD** (une fois) :
+  `python3 tools/import-hackmd.py "/chemin/vers/StudyHub-sources"`, vérifiez, puis
+  `git add docs`, commit et push dans le dépôt privé.
+
 ## Modifier l'éditeur
 
 Le code est dans `editor/src`. Après modification :

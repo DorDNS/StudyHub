@@ -1,0 +1,78 @@
+name: Aperçu LaTeX
+
+# À placer dans le dépôt PRIVÉ : .github/workflows/preview.yml
+on:
+  push:
+    branches: [preview]
+    paths: ["preview/request.json"]
+
+permissions: {}
+
+concurrency:
+  group: preview
+  cancel-in-progress: true
+
+env:
+  SITE_REPO: ${{ github.repository_owner }}/StudyHub
+
+jobs:
+  # Traite les sources : aucun secret, aucun droit d'écriture
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: ${{ env.SITE_REPO }}
+          path: site
+          persist-credentials: false
+
+      - name: Image LaTeX
+        run: docker pull -q texlive/texlive:latest
+
+      - name: Compiler
+        env:
+          LATEX_IMAGE: texlive/texlive:latest
+        run: python3 site/tools/build.py preview
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: preview
+          path: out/
+          retention-days: 1
+
+  # Dépose le résultat sur la branche « preview » ; ne compile rien et ne touche pas au site
+  save:
+    needs: compile
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: ${{ env.SITE_REPO }}
+          path: site
+          persist-credentials: false
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: preview
+          path: ${{ runner.temp }}/out
+
+      - name: Enregistrer
+        env:
+          OUT_DIR: ${{ runner.temp }}/out
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo "/site/" >> .git/info/exclude
+          python3 site/tools/build.py preview-save

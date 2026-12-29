@@ -2,7 +2,7 @@
   "name": "studyhub-editor",
   "private": true,
   "scripts": {
-    "build": "esbuild src/app.js --bundle --minify --format=esm --legal-comments=eof --outfile=../js/admin.bundle.js"
+    "build": "node build.mjs"
   },
   "dependencies": {
     "@codemirror/commands": "6.11.2",
@@ -12,7 +12,36 @@
     "@codemirror/search": "6.7.3",
     "@codemirror/state": "6.7.6",
     "@codemirror/view": "6.44.5",
-    "@lezer/highlight": "1.2.5"
+    "@fontsource/azeret-mono": "6.0.1",
+    "@fontsource/schibsted-grotesk": "6.0.1",
+    "@lezer/highlight": "1.2.5",
+    "@myriaddreamin/typst-ts-renderer": "0.8.0-rc4",
+    "@myriaddreamin/typst-ts-web-compiler": "0.8.0-rc4",
+    "@myriaddreamin/typst.ts": "0.8.0-rc4",
+    "@viz-js/viz": "3.32.0",
+    "abcjs": "6.7.3",
+    "dompurify": "3.5.2",
+    "flowchart.js": "1.18.1",
+    "highlight.js": "11.13.0",
+    "katex": "0.19.5",
+    "markdown-it": "15.2.2",
+    "markdown-it-abbr": "2.0.2",
+    "markdown-it-deflist": "4.0.1",
+    "markdown-it-emoji": "3.1.1",
+    "markdown-it-footnote": "4.2.0",
+    "markdown-it-ins": "4.0.0",
+    "markdown-it-mark": "4.0.0",
+    "markdown-it-sub": "2.0.0",
+    "markdown-it-sup": "2.0.0",
+    "markmap-lib": "0.18.13",
+    "markmap-view": "0.18.13",
+    "mermaid": "13.0.0",
+    "plantuml-encoder": "1.4.0",
+    "pseudocode": "2.4.1",
+    "raphael": "2.3.0",
+    "vega": "6.4.6",
+    "vega-interpreter": "2.3.6",
+    "vega-lite": "6.5.0"
   },
   "devDependencies": {
     "esbuild": "0.28.2"

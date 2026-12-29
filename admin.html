@@ -5,97 +5,155 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Content-Security-Policy"
-        content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self'; connect-src 'self' https://api.github.com; frame-src 'self'; base-uri 'none'; form-action 'none'">
+        content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://api.github.com; frame-src 'self' blob:; base-uri 'none'; form-action 'none'">
     <meta name="referrer" content="no-referrer">
     <meta name="robots" content="noindex, nofollow">
-    <title>Study Hub | Éditeur</title>
+    <title>StudyHub | Éditeur</title>
     <link rel="stylesheet" href="css/admin.css">
     <link rel="icon" type="image/png" href="icons/icon.png">
+    <script src="js/admin.bundle.js" defer></script>
 </head>
 
 <body>
-    <header>
-        <a href="index.html">Study Hub</a>
-        <span>Éditeur des sources</span>
-        <button id="logout" type="button" hidden>Se déconnecter</button>
-    </header>
-
     <p id="message" role="status" hidden></p>
 
-    <form id="login">
-        <h1>Connexion</h1>
-        <p>Un jeton GitHub à accès limité est demandé. Il reste seulement en mémoire : recharger ou fermer la page l'efface.</p>
-        <label>Compte GitHub <input id="owner" value="DorDNS" autocomplete="username" required></label>
-        <label>Dépôt privé des sources <input id="source-repo" value="StudyHub-sources" required></label>
-        <label>Jeton <input id="token" type="password" autocomplete="current-password" required></label>
-        <button type="submit">Ouvrir l'éditeur</button>
-    </form>
+    <div id="login-screen">
+        <form id="login">
+            <div class="bands" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <h1>Éditeur StudyHub</h1>
+            <label>Compte GitHub <input id="owner" value="DorDNS" autocomplete="username" required></label>
+            <label>Dépôt privé des sources <input id="source-repo" value="StudyHub-sources" required></label>
+            <label>Jeton GitHub <input id="token" type="password" autocomplete="current-password" required></label>
+            <button type="submit" class="primary">Ouvrir l'éditeur</button>
+            <p>Le jeton reste en mémoire et disparaît à la fermeture de l'onglet.</p>
+            <a href="index.html">Retour au site</a>
+        </form>
+    </div>
 
-    <main id="app" hidden>
-        <aside>
-            <input id="doc-search" type="search" placeholder="Chercher une fiche" aria-label="Chercher une fiche">
-            <button id="new-toggle" type="button">Nouvelle fiche</button>
-            <form id="new-form" hidden>
-                <label>Identifiant <input id="new-id" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="st2nosql" required></label>
-                <label>Titre <input id="new-title" required></label>
-                <label>Rattacher à <select id="new-parent"></select></label>
-                <label>Semestre <input id="new-semester" pattern="S[0-9]{1,2}" value="S9"></label>
-                <label>Catégorie
-                    <select id="new-category">
-                        <option value="cs">Computer Science</option>
-                        <option value="math">Mathematics</option>
-                        <option value="phy">Physics &amp; Electronics</option>
-                        <option value="gf">General Formation</option>
-                    </select>
-                </label>
-                <button type="submit">Créer</button>
-            </form>
-            <ul id="doc-list"></ul>
-        </aside>
-
-        <section id="editor" hidden>
-            <div class="bar">
-                <h1 id="doc-title"></h1>
-                <a id="pdf-link" target="_blank" rel="noopener">Ouvrir le PDF publié</a>
-                <button id="preview-toggle" type="button">Aperçu</button>
-            </div>
-            <div class="bar">
-                <label>Format
-                    <select id="format">
-                        <option value="latex">LaTeX</option>
-                        <option value="typst">Typst</option>
-                        <option value="markdown">Markdown</option>
-                    </select>
-                </label>
-                <label id="engine-label">Moteur
-                    <select id="engine">
-                        <option value="pdflatex">pdfLaTeX</option>
-                        <option value="xelatex">XeLaTeX</option>
-                        <option value="lualatex">LuaLaTeX</option>
-                    </select>
-                </label>
-                <label>Fichier <select id="file"></select></label>
-                <button id="save" type="button">Enregistrer et compiler</button>
-            </div>
-            <p id="switch-warning" class="warning" hidden></p>
-            <div id="code"></div>
-            <div class="bar">
-                <label>Importer dans l'éditeur <input id="import" type="file" accept=".tex,.typ,.md"></label>
-                <label>Ajouter des pièces jointes <input id="attach" type="file" multiple></label>
-            </div>
-            <div class="bar">
-                <label>Sauvegardes <select id="backups"></select></label>
-                <button id="restore" type="button">Charger la sauvegarde</button>
-                <button id="rebuild-status" type="button">Actualiser l'état</button>
-            </div>
-            <p id="build-state"></p>
-            <button id="goto" type="button" hidden></button>
-            <pre id="build-log" hidden></pre>
-            <iframe id="preview" title="PDF publié" hidden></iframe>
-        </section>
-    </main>
-
-    <script type="module" src="js/admin.bundle.js"></script>
+    <div id="app" hidden>
+        <header class="top">
+            <a class="brand" href="index.html" target="_blank" rel="noopener">StudyHub</a>
+            <span>Éditeur</span>
+            <span id="repo-name"></span>
+            <button id="logout" type="button">Se déconnecter</button>
+        </header>
+        <div class="body">
+            <nav class="sidebar" aria-label="Fiches">
+                <input id="doc-search" type="search" placeholder="Matière, code ou module" aria-label="Chercher une fiche">
+                <div id="doc-list"></div>
+                <button id="new-toggle" type="button">Nouvelle fiche</button>
+            </nav>
+            <main>
+                <p id="empty">Choisis une fiche à gauche, ou crée-en une.</p>
+                <div id="editor" hidden>
+                    <div class="toolbar">
+                        <span id="doc-code" class="code-badge" hidden></span>
+                        <h1 id="doc-title"></h1>
+                        <div class="segmented" role="group" aria-label="Format">
+                            <button type="button" data-format="typst">Typst</button>
+                            <button type="button" data-format="latex">LaTeX</button>
+                            <button type="button" data-format="markdown">Markdown</button>
+                        </div>
+                        <span id="saved"></span>
+                        <button id="open-versions" type="button">Versions</button>
+                        <button id="open-files" type="button">Fichiers</button>
+                        <button id="save" type="button" class="primary">Enregistrer et publier</button>
+                    </div>
+                    <p id="switch-warning" class="warning" hidden></p>
+                    <div class="split">
+                        <section class="source" aria-label="Code source">
+                            <div class="columns">
+                                <nav id="file-list" aria-label="Fichiers de la fiche"></nav>
+                                <div id="code"></div>
+                            </div>
+                            <div id="problem" role="alert" hidden>
+                                <pre id="problem-log"></pre>
+                                <button id="goto" type="button" hidden></button>
+                            </div>
+                            <p id="build-state"></p>
+                        </section>
+                        <section class="preview" aria-label="Aperçu">
+                            <div class="preview-bar">
+                                <div class="segmented small" role="group" aria-label="Source de l'aperçu">
+                                    <button type="button" data-mode="live">En direct</button>
+                                    <button type="button" data-mode="published">En ligne</button>
+                                </div>
+                                <span id="timing" role="status"></span>
+                                <button id="compile" type="button" class="primary" hidden>Compiler</button>
+                                <span id="page-number"></span>
+                                <span id="zoom">
+                                    <button id="zoom-out" type="button" aria-label="Zoom arrière">-</button>
+                                    <button id="zoom-in" type="button" aria-label="Zoom avant">+</button>
+                                </span>
+                            </div>
+                            <div id="typst-view" class="view" hidden></div>
+                            <iframe id="markdown-view" class="view" title="Aperçu Markdown" sandbox="allow-scripts allow-popups" hidden></iframe>
+                            <div id="latex-view" class="view" hidden>
+                                <div id="latex-card">
+                                    <strong id="latex-title"></strong>
+                                    <p id="latex-text"></p>
+                                    <button id="compile-card" type="button" class="primary">Compiler</button>
+                                </div>
+                                <iframe id="latex-pdf" title="Aperçu du PDF compilé" hidden></iframe>
+                            </div>
+                            <div id="published-view" class="view" hidden></div>
+                        </section>
+                        <aside id="panel" hidden aria-labelledby="panel-title">
+                            <div class="panel-head">
+                                <h2 id="panel-title"></h2>
+                                <button id="close-panel" type="button">Fermer</button>
+                            </div>
+                            <div id="panel-versions">
+                                <ul id="version-list"></ul>
+                                <p>Une copie est gardée à chaque enregistrement et à chaque changement de format.</p>
+                            </div>
+                            <div id="panel-files">
+                                <label id="drop" class="drop">Déposer des fichiers ou parcourir (10 Mo max)<input id="attach" type="file" multiple></label>
+                                <label>Dans le dossier (facultatif) <input id="attach-folder" placeholder="images"></label>
+                                <label>Importer un fichier dans le code <input id="import" type="file" accept=".tex,.typ,.md"></label>
+                                <label>Nouveau fichier texte <input id="file-name" placeholder="chapitres/chap2.typ"></label>
+                                <button id="file-create" type="button">Créer le fichier</button>
+                                <label id="engine-label">Moteur LaTeX
+                                    <select id="engine">
+                                        <option value="pdflatex">pdfLaTeX</option>
+                                        <option value="xelatex">XeLaTeX</option>
+                                        <option value="lualatex">LuaLaTeX</option>
+                                    </select>
+                                </label>
+                                <ul id="file-sizes"></ul>
+                            </div>
+                            <div id="panel-new">
+                                <form id="new-form">
+                                    <label>Titre <input id="new-title" required></label>
+                                    <label>Identifiant <input id="new-id" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="st2nosql" required></label>
+                                    <label>Matière <select id="new-subject"></select></label>
+                                    <label>Format
+                                        <select id="new-format">
+                                            <option value="typst">Typst</option>
+                                            <option value="latex">LaTeX</option>
+                                            <option value="markdown">Markdown</option>
+                                        </select>
+                                    </label>
+                                    <div id="new-placement">
+                                        <label>Semestre <input id="new-semester" pattern="S[0-9]{1,2}" value="S9"></label>
+                                        <label>Catégorie
+                                            <select id="new-category">
+                                                <option value="cs">Informatique</option>
+                                                <option value="math">Mathématiques</option>
+                                                <option value="phy">Physique</option>
+                                                <option value="gf">Formation générale</option>
+                                            </select>
+                                        </label>
+                                    </div>
+                                    <button type="submit" class="primary">Créer la fiche</button>
+                                </form>
+                            </div>
+                        </aside>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
 </body>
 
 </html>
