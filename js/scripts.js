@@ -8,7 +8,7 @@ const TEXT = {
         chapters: "Voir les chapitres", modules: "Voir les modules", chapter: "Chapitre", module: "Module",
         fields: { math: "Mathématiques", cs: "Informatique", phy: "Physique", gf: "Formation générale" },
         kinds: { methods: "Fiche Méthodes", formulas: "Formulaire", handout: "Polycopié", recap: "Récap",
-            revision: "Fiche de révision", notes: "Notes", online: "Cours en ligne", sheet: "Fiche" },
+            revision: "Fiche de Révisions", notes: "Notes", online: "Cours en ligne", sheet: "Fiche" },
     },
     en: {
         intro: "My method sheets, formula sheets and course handouts, written during my studies at EFREI Paris.",
