@@ -164,8 +164,9 @@
           "badge": "Notes",
           "title": "Notes HackMD",
           "id": "intro-ml",
-          "url": "https://hackmd.io/@DorDNS/SkxwnuaVyx",
-          "kind": "notes"
+          "kind": "notes",
+          "previousUrl": "https://hackmd.io/@DorDNS/SkxwnuaVyx",
+          "url": "note.html?id=intro-ml"
         },
         {
           "badge": "Cours",
@@ -213,189 +214,216 @@
           "title": "Module 1",
           "subtitle": "Cybersecurity Threats, Vulnerabilities, and Attacks",
           "id": "ti530m-1",
-          "url": "https://hackmd.io/@DorDNS/BJs1Uy5WJl"
+          "previousUrl": "https://hackmd.io/@DorDNS/BJs1Uy5WJl",
+          "url": "note.html?id=ti530m-1"
         },
         {
           "badge": "Cheat Sheet",
           "title": "Module 2",
           "subtitle": "Securing Networks",
           "id": "ti530m-2",
-          "url": "https://hackmd.io/@DorDNS/B1hVSgobJe"
+          "previousUrl": "https://hackmd.io/@DorDNS/B1hVSgobJe",
+          "url": "note.html?id=ti530m-2"
         },
         {
           "badge": "Cheat Sheet",
           "title": "Module 3",
           "subtitle": "Attacking the Foundation",
           "id": "ti530m-3",
-          "url": "https://hackmd.io/@DorDNS/B1oxxQjZye"
+          "previousUrl": "https://hackmd.io/@DorDNS/B1oxxQjZye",
+          "url": "note.html?id=ti530m-3"
         },
         {
           "badge": "Cheat Sheet",
           "title": "Module 4",
           "subtitle": "Attacking What We Do",
           "id": "ti530m-4",
-          "url": "https://hackmd.io/@DorDNS/ryIITJqM1l"
+          "previousUrl": "https://hackmd.io/@DorDNS/ryIITJqM1l",
+          "url": "note.html?id=ti530m-4"
         },
         {
           "badge": "Cheat Sheet",
           "title": "Module 5",
           "subtitle": "Wireless Network Communication",
           "id": "ti530m-5",
-          "url": "https://hackmd.io/@DorDNS/SyHeeGqMyl"
+          "previousUrl": "https://hackmd.io/@DorDNS/SyHeeGqMyl",
+          "url": "note.html?id=ti530m-5"
         },
         {
           "badge": "Cheat Sheet",
           "title": "Module 6",
           "subtitle": "Network Security Infrastructure",
           "id": "ti530m-6",
-          "url": "https://hackmd.io/@DorDNS/SkQ0fm9zkx"
+          "previousUrl": "https://hackmd.io/@DorDNS/SkQ0fm9zkx",
+          "url": "note.html?id=ti530m-6"
         },
         {
           "badge": "Cheat Sheet",
           "title": "Module 7",
           "subtitle": "The Windows Operating System",
           "id": "ti530m-7",
-          "url": "https://hackmd.io/@DorDNS/BksRnSnGyl"
+          "previousUrl": "https://hackmd.io/@DorDNS/BksRnSnGyl",
+          "url": "note.html?id=ti530m-7"
         },
         {
           "badge": "Cheat Sheet",
           "title": "Module 8",
           "subtitle": "Linux Overview",
           "id": "ti530m-8",
-          "url": "https://hackmd.io/@DorDNS/BJjiR8nMJg"
+          "previousUrl": "https://hackmd.io/@DorDNS/BJjiR8nMJg",
+          "url": "note.html?id=ti530m-8"
         },
         {
           "badge": "Cheat Sheet",
           "title": "Module 9",
           "subtitle": "System and Endpoint Protection",
           "id": "ti530m-9",
-          "url": "https://hackmd.io/@DorDNS/HJHNWOpMke"
+          "previousUrl": "https://hackmd.io/@DorDNS/HJHNWOpMke",
+          "url": "note.html?id=ti530m-9"
         },
         {
           "badge": "Cheat Sheet",
           "title": "Module 10",
           "subtitle": "Cybersecurity Principles, Practices, and Processes",
           "id": "ti530m-10",
-          "url": "https://hackmd.io/@DorDNS/Bki9LKHm1x"
+          "previousUrl": "https://hackmd.io/@DorDNS/Bki9LKHm1x",
+          "url": "note.html?id=ti530m-10"
         },
         {
           "badge": "Cheat Sheet",
           "title": "Module 11",
           "subtitle": "Understanding Defense",
           "id": "ti530m-11",
-          "url": "https://hackmd.io/@DorDNS/rytyq_GVyl"
+          "previousUrl": "https://hackmd.io/@DorDNS/rytyq_GVyl",
+          "url": "note.html?id=ti530m-11"
         },
         {
           "badge": "Cheat Sheet",
           "title": "Module 12",
           "subtitle": "System and Network Defense",
           "id": "ti530m-12",
-          "url": "https://hackmd.io/@DorDNS/S1mF1FMVJe"
+          "previousUrl": "https://hackmd.io/@DorDNS/S1mF1FMVJe",
+          "url": "note.html?id=ti530m-12"
         },
         {
           "badge": "Cheat Sheet",
           "title": "Module 13",
           "subtitle": "Access Control",
           "id": "ti530m-13",
-          "url": "https://hackmd.io/@DorDNS/SJG16FfV1g"
+          "previousUrl": "https://hackmd.io/@DorDNS/SJG16FfV1g",
+          "url": "note.html?id=ti530m-13"
         },
         {
           "badge": "Cheat Sheet",
           "title": "Module 14",
           "subtitle": "Access Control Lists",
           "id": "ti530m-14",
-          "url": "https://hackmd.io/@DorDNS/S1W33FUEkl"
+          "previousUrl": "https://hackmd.io/@DorDNS/S1W33FUEkl",
+          "url": "note.html?id=ti530m-14"
         },
         {
           "badge": "Cheat Sheet",
           "title": "Module 15",
           "subtitle": "Firewall Technologies",
           "id": "ti530m-15",
-          "url": "https://hackmd.io/@DorDNS/BygxPWOVke"
+          "previousUrl": "https://hackmd.io/@DorDNS/BygxPWOVke",
+          "url": "note.html?id=ti530m-15"
         },
         {
           "badge": "Cheat Sheet",
           "title": "Module 16",
           "subtitle": "Zone-Based Policy Firewalls",
           "id": "ti530m-16",
-          "url": "https://hackmd.io/@DorDNS/BJK8EvFE1l"
+          "previousUrl": "https://hackmd.io/@DorDNS/BJK8EvFE1l",
+          "url": "note.html?id=ti530m-16"
         },
         {
           "badge": "Cheat Sheet",
           "title": "Module 17",
           "subtitle": "Cloud Security",
           "id": "ti530m-17",
-          "url": "https://hackmd.io/@DorDNS/Hk6pjPtE1l"
+          "previousUrl": "https://hackmd.io/@DorDNS/Hk6pjPtE1l",
+          "url": "note.html?id=ti530m-17"
         },
         {
           "badge": "Cheat Sheet",
           "title": "Module 18",
           "subtitle": "Cryptography",
           "id": "ti530m-18",
-          "url": "https://hackmd.io/@DorDNS/S1D7FKKN1x"
+          "previousUrl": "https://hackmd.io/@DorDNS/S1D7FKKN1x",
+          "url": "note.html?id=ti530m-18"
         },
         {
           "badge": "Cheat Sheet",
           "title": "Module 19",
           "subtitle": "Technologies and Protocols",
           "id": "ti530m-19",
-          "url": "https://hackmd.io/@DorDNS/BywvFpYVyg"
+          "previousUrl": "https://hackmd.io/@DorDNS/BywvFpYVyg",
+          "url": "note.html?id=ti530m-19"
         },
         {
           "badge": "Cheat Sheet",
           "title": "Module 20",
           "subtitle": "Network Security Data",
           "id": "ti530m-20",
-          "url": "https://hackmd.io/@DorDNS/ry_t1AYEJx"
+          "previousUrl": "https://hackmd.io/@DorDNS/ry_t1AYEJx",
+          "url": "note.html?id=ti530m-20"
         },
         {
           "badge": "Cheat Sheet",
           "title": "Module 21",
           "subtitle": "Evaluating Alerts",
           "id": "ti530m-21",
-          "url": "https://hackmd.io/@DorDNS/SkJowAtNyl"
+          "previousUrl": "https://hackmd.io/@DorDNS/SkJowAtNyl",
+          "url": "note.html?id=ti530m-21"
         },
         {
           "badge": "Cheat Sheet",
           "title": "Module 22",
           "subtitle": "Governance and Compliance",
           "id": "ti530m-22",
-          "url": "https://hackmd.io/@DorDNS/H1A5XQiVkg"
+          "previousUrl": "https://hackmd.io/@DorDNS/H1A5XQiVkg",
+          "url": "note.html?id=ti530m-22"
         },
         {
           "badge": "Cheat Sheet",
           "title": "Module 23",
           "subtitle": "Network Security Testing",
           "id": "ti530m-23",
-          "url": "https://hackmd.io/@DorDNS/H1vrjmsEJe"
+          "previousUrl": "https://hackmd.io/@DorDNS/H1vrjmsEJe",
+          "url": "note.html?id=ti530m-23"
         },
         {
           "badge": "Cheat Sheet",
           "title": "Module 24",
           "subtitle": "Threat Intelligence",
           "id": "ti530m-24",
-          "url": "https://hackmd.io/@DorDNS/SyU38Ph4Jg"
+          "previousUrl": "https://hackmd.io/@DorDNS/SyU38Ph4Jg",
+          "url": "note.html?id=ti530m-24"
         },
         {
           "badge": "Cheat Sheet",
           "title": "Module 25",
           "subtitle": "Endpoint Vulnerability Assessment",
           "id": "ti530m-25",
-          "url": "https://hackmd.io/@DorDNS/rkeHYvh4kx"
+          "previousUrl": "https://hackmd.io/@DorDNS/rkeHYvh4kx",
+          "url": "note.html?id=ti530m-25"
         },
         {
           "badge": "Cheat Sheet",
           "title": "Module 26",
           "subtitle": "Risk Management and Security Controls",
           "id": "ti530m-26",
-          "url": "https://hackmd.io/@DorDNS/Sk6sGuhVyl"
+          "previousUrl": "https://hackmd.io/@DorDNS/Sk6sGuhVyl",
+          "url": "note.html?id=ti530m-26"
         },
         {
           "badge": "Cheat Sheet",
           "title": "Module 27",
           "subtitle": "Digital Forensics and Incident Analysis and Response",
           "id": "ti530m-27",
-          "url": "https://hackmd.io/@DorDNS/Bye-O_2EJe"
+          "previousUrl": "https://hackmd.io/@DorDNS/Bye-O_2EJe",
+          "url": "note.html?id=ti530m-27"
         }
       ],
       "list": "modules"
@@ -600,19 +628,22 @@
           "badge": "Fiche",
           "title": "Innovation",
           "id": "innov-marketing-1",
-          "url": "https://hackmd.io/@DorDNS/H1Aa0KHefl"
+          "previousUrl": "https://hackmd.io/@DorDNS/H1Aa0KHefl",
+          "url": "note.html?id=innov-marketing-1"
         },
         {
           "badge": "Fiche",
           "title": "Marketing Stratégique",
           "id": "innov-marketing-2",
-          "url": "https://hackmd.io/@DorDNS/SJBE0AKlfl"
+          "previousUrl": "https://hackmd.io/@DorDNS/SJBE0AKlfl",
+          "url": "note.html?id=innov-marketing-2"
         },
         {
           "badge": "Fiche",
           "title": "Business Model",
           "id": "innov-marketing-3",
-          "url": "https://hackmd.io/@DorDNS/r1SIV5refl"
+          "previousUrl": "https://hackmd.io/@DorDNS/r1SIV5refl",
+          "url": "note.html?id=innov-marketing-3"
         }
       ]
     }
