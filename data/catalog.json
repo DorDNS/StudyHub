@@ -8,6 +8,20 @@
       "pdf": "pdf/sm101.pdf"
     },
     {
+      "id": "sm102",
+      "title": "Algèbre Générale",
+      "semester": "S1",
+      "category": "math",
+      "pdf": "pdf/sm102.pdf"
+    },
+    {
+      "id": "sp107",
+      "title": "Physique Générale",
+      "semester": "S1",
+      "category": "phy",
+      "pdf": "pdf/sp107.pdf"
+    },
+    {
       "id": "sm202",
       "title": "Algèbre Linéaire",
       "semester": "S2",
@@ -83,7 +97,21 @@
       "title": "Propagation Électromagnétique",
       "semester": "S4",
       "category": "phy",
-      "pdf": "pdf/sp401.pdf"
+      "pageTitle": "Propagation Électromagnétique",
+      "items": [
+        {
+          "badge": "Fiche",
+          "title": "Fiche Méthodes",
+          "id": "sp401",
+          "pdf": "pdf/sp401.pdf"
+        },
+        {
+          "badge": "Cours",
+          "title": "Polycopié",
+          "id": "sp401-poly",
+          "pdf": "pdf/sp401-poly.pdf"
+        }
+      ]
     },
     {
       "id": "sp402",
@@ -111,14 +139,42 @@
       "title": "Introduction to Machine Learning",
       "semester": "S5",
       "category": "cs",
-      "url": "https://hackmd.io/@DorDNS/SkxwnuaVyx"
+      "pageTitle": "Introduction to Machine Learning",
+      "items": [
+        {
+          "badge": "Notes",
+          "title": "Notes HackMD",
+          "id": "intro-ml",
+          "url": "https://hackmd.io/@DorDNS/SkxwnuaVyx"
+        },
+        {
+          "badge": "Cours",
+          "title": "Polycopié",
+          "id": "intro-ml-poly",
+          "pdf": "pdf/intro-ml-poly.pdf"
+        }
+      ]
     },
     {
       "id": "ti515m",
       "title": "Object-Oriented Methods with UML",
       "semester": "S5",
       "category": "cs",
-      "pdf": "pdf/ti515m.pdf"
+      "pageTitle": "Object-Oriented Methods with UML",
+      "items": [
+        {
+          "badge": "Récap",
+          "title": "Récapitulatif UML",
+          "id": "ti515m",
+          "pdf": "pdf/ti515m.pdf"
+        },
+        {
+          "badge": "Cours",
+          "title": "Polycopié",
+          "id": "ti515m-poly",
+          "pdf": "pdf/ti515m-poly.pdf"
+        }
+      ]
     },
     {
       "id": "ti530m",
@@ -366,6 +422,12 @@
           "title": "Formulaire",
           "id": "te609",
           "pdf": "pdf/te609.pdf"
+        },
+        {
+          "badge": "Cours",
+          "title": "Polycopié",
+          "id": "te609-poly",
+          "pdf": "pdf/te609-poly.pdf"
         }
       ]
     },
@@ -468,7 +530,21 @@
       "title": "Neural Networks and Deep Learning",
       "semester": "S8",
       "category": "cs",
-      "pdf": "pdf/st2dls8.pdf"
+      "pageTitle": "Neural Networks and Deep Learning",
+      "items": [
+        {
+          "badge": "Fiche",
+          "title": "Fiche Méthodes",
+          "id": "st2dls8",
+          "pdf": "pdf/st2dls8.pdf"
+        },
+        {
+          "badge": "Cours",
+          "title": "Polycopié",
+          "id": "st2dls8-poly",
+          "pdf": "pdf/st2dls8-poly.pdf"
+        }
+      ]
     },
     {
       "id": "innov-marketing",
