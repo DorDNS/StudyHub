@@ -3,17 +3,18 @@ import { api, commit, commitPreview, configure, encode, readBlob, readBytes, sna
 import { FORMATS, formatOfFile, mainFile } from "./formats.js";
 import { createEditor } from "./code-editor.js";
 import { createTypstPreview } from "./typst-preview.js";
+import { FOLDER, KINDS, setupCreation } from "./create.js";
 
 const TEXT_FILE = /\.(tex|typ|md|sty|cls|bib|txt|csv|json|ya?ml|toml|xml|tikz|bst)$/i;
 const IMAGE = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", svg: "image/svg+xml" };
 const MAX_UPLOAD = 10 * 1024 * 1024;
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const RESERVED = /^(main\.(tex|typ|md)|doc\.json|build\.json)$/i;
-const LABELS = { methods: "Fiche Méthodes", formulas: "Formulaire", handout: "Polycopié", recap: "Récap", revision: "Fiche de Révisions", notes: "Notes", online: "Cours en ligne" };
+const LABELS = { ...KINDS, online: "Cours en ligne" };
 const EXT = { typst: ".typ", latex: ".tex", markdown: ".md" };
 
 const $ = (id) => document.getElementById(id);
-const editor = createEditor($("code"), () => run(save), () => edited());
+const editor = createEditor($("code"), () => run(() => save()), () => edited());
 const typst = createTypstPreview($("typst-view"), typstReport);
 
 let catalog = [];
@@ -24,6 +25,9 @@ let poll = null, latexPoll = null, timer = null;
 let busy = false;
 let mode = "live";    // aperçu en direct ou version publiée
 const open = new Set();
+const closedFolders = new Set();
+let target = "";      // dossier sélectionné : destination des nouveaux fichiers
+let naming = null;    // saisie en cours : "file" ou "folder"
 
 /* ---------- Liste des fiches ---------- */
 
@@ -40,7 +44,10 @@ async function refreshTree() {
     tree = state.all;
     const known = new Set(catalog.flatMap((f) => (f.items || [f]).map((e) => e.id)));
     drafts = await Promise.all(state.docs.filter((d) => ID.test(d.id) && !known.has(d.id))
-        .map(async (d) => ({ id: d.id, ...JSON.parse(await readBlob(d.sha)).fiche, draft: true })));
+        .map(async (d) => {
+            const meta = JSON.parse(await readBlob(d.sha));
+            return { id: d.id, ...meta.fiche, fiche: meta.fiche, format: meta.format, draft: true, pending: !meta.draft };
+        }));
     return state;
 }
 
@@ -50,11 +57,16 @@ function subjects() {
         key: f.id, name: f.title, code: codeOf(f), semester: f.semester, fiche: f,
         docs: (f.items || [f]).map((e) => ({ ...e, label: e === f ? LABELS[e.kind] || "Fiche" : [e.title, e.subtitle].filter(Boolean).join(" · ") })),
     }));
-    for (const draft of [...drafts, ...(doc?.entry.draft && !drafts.some((d) => d.id === doc.id) ? [doc.entry] : [])]) {
-        const parent = list.find((s) => s.key === draft.parent);
-        const item = { ...draft, label: draft.label || draft.title || draft.id };
-        if (parent) parent.docs.push(item);
-        else list.push({ key: draft.id, name: draft.title || draft.id, code: "", semester: draft.semester || "S9", fiche: draft, docs: [item] });
+    // Documents pas encore publiés, rangés dans leur module (existant ou nouveau)
+    for (const draft of drafts) {
+        const key = draft.parent || draft.id;
+        let subject = list.find((s) => s.key === key);
+        if (!subject) {
+            subject = { key, name: draft.title || key, code: draft.code || "", semester: draft.semester || "S9",
+                fiche: { id: key, category: draft.category }, docs: [] };
+            list.push(subject);
+        }
+        subject.docs.push({ ...draft, label: draft.label || draft.title || draft.id });
     }
     return list.sort((a, b) => Number(a.semester?.slice(1)) - Number(b.semester?.slice(1)));
 }
@@ -103,9 +115,10 @@ function drawList() {
             item.setAttribute("aria-current", String(doc?.id === entry.id));
             item.title = entry.label;
             item.append(el("span", "name", entry.label),
-                el("small", "", entry.draft ? "brouillon" : format ? EXT[format] : entry.url?.includes("hackmd") ? "HackMD" : "PDF"));
+                el("small", "", entry.draft ? (entry.pending ? "en attente" : "brouillon") : format ? EXT[format] : entry.url?.includes("hackmd") ? "HackMD" : "PDF"));
             group.append(item);
         }
+        group.append(button("add-doc", "+ Ajouter un document", () => creation.open(subject)));
         nodes.push(group);
     }
     $("doc-list").replaceChildren(...nodes);
@@ -145,6 +158,9 @@ async function openDoc(entry, subject) {
     $("engine").value = doc.engine;
     closePanel();
     resetLatex();
+    target = "";
+    naming = null;
+    closedFolders.clear();
     timing("chargement de la fiche...");
     $("page-number").textContent = "";
     await showFile(mainFile(format));
@@ -172,39 +188,71 @@ async function showFile(path) {
     refreshPreview(0);
 }
 
+const allPaths = () => [...new Set([main(), ...Object.keys(doc.files), ...doc.buffers.keys()])]
+    .filter((p) => p !== "doc.json" && p !== "build.json" && !p.startsWith("backups/"));
+
 function visibleFiles() {
-    const all = new Set([main(), ...Object.keys(doc.files), ...doc.buffers.keys()]);
-    return [...all].filter((p) => p !== "doc.json" && p !== "build.json" && !p.startsWith("backups/")
+    return allPaths().filter((p) => !p.endsWith(".gitkeep")
         && !(formatOfFile(p) && p === mainFile(formatOfFile(p)) && p !== main())
         && (doc.files[p] || p === main() || doc.buffers.get(p)?.loaded === null));
 }
 
+function folderNames() {
+    const names = new Set();
+    for (const path of allPaths()) {
+        const parts = path.split("/").slice(0, -1);
+        parts.forEach((_, i) => names.add(parts.slice(0, i + 1).join("/") + "/"));
+    }
+    return [...names].sort((a, b) => a.localeCompare(b, "fr", { numeric: true }));
+}
+
+function fileRow(path, depth) {
+    const name = path.slice(path.lastIndexOf("/") + 1);
+    const content = doc.buffers.get(path);
+    const row = el("div", "row" + (depth ? " nested" : ""));
+    const item = button("file", content && changed(content) ? `${name} *` : name, () => {
+        if (TEXT_FILE.test(path)) run(() => showFile(path));
+        else if (IMAGE[name.split(".").pop().toLowerCase()]) run(() => showImage(path));
+        else say(`${name} est un fichier binaire : il sert à la compilation mais ne s'édite pas ici.`);
+    });
+    item.title = path;
+    item.setAttribute("aria-current", String(path === doc.path));
+    row.append(item);
+    if (path !== main() && doc.files[path]) {
+        const remove = button("remove", "x", () => run(() => removeFile(path)));
+        remove.setAttribute("aria-label", `Supprimer ${path}`);
+        remove.title = "Supprimer";
+        row.append(remove);
+    }
+    return row;
+}
+
 function drawFiles() {
     const files = visibleFiles().sort((a, b) => (a === main() ? -1 : b === main() ? 1 : a.localeCompare(b, "fr", { numeric: true })));
-    const folders = new Map([["", []]]);
-    for (const path of files) {
-        const cut = path.lastIndexOf("/");
-        const folder = cut < 0 ? "" : path.slice(0, cut + 1);
-        if (!folders.has(folder)) folders.set(folder, []);
-        folders.get(folder).push(path);
-    }
-    const nodes = [];
-    for (const [folder, paths] of folders) {
-        if (folder) nodes.push(el("div", "folder", folder));
-        for (const path of paths) {
-            const name = path.slice(folder.length);
-            const content = doc.buffers.get(path);
-            const item = button("file", content && changed(content) ? `${name} *` : name, () => {
-                if (TEXT_FILE.test(path)) run(() => showFile(path));
-                else say(`${name} est un fichier binaire : il est utilisé à la compilation mais ne s'édite pas ici.`);
-            });
-            item.title = path;
-            item.setAttribute("aria-current", String(path === doc.path));
-            nodes.push(item);
-        }
+    const inFolder = (folder) => files.filter((p) => p.slice(0, p.lastIndexOf("/") + 1) === folder);
+    const nodes = inFolder("").map((p) => fileRow(p, 0));
+    for (const folder of folderNames()) {
+        const closed = closedFolders.has(folder);
+        const head = button("folder", `${closed ? "+" : "-"} ${folder}`, () => {
+            // un clic sélectionne le dossier ; un second clic le replie
+            if (target !== folder) { target = folder; closedFolders.delete(folder); }
+            else if (closed) closedFolders.delete(folder);
+            else { closedFolders.add(folder); target = ""; }
+            drawFiles();
+        });
+        head.dataset.folder = folder;
+        head.setAttribute("aria-pressed", String(target === folder));
+        nodes.push(head);
+        if (closed) continue;
+        const paths = inFolder(folder);
+        nodes.push(...paths.map((p) => fileRow(p, 1)));
+        if (!paths.length) nodes.push(el("p", "nothing", "Dossier vide"));
     }
     $("file-list").replaceChildren(...nodes);
+    $("target").textContent = target ? `Ajout dans ${target}` : "Ajout à la racine (images : dans images/)";
+    $("name-form").hidden = !naming;
     document.querySelectorAll("[data-format]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.format === doc.format)));
+    $("engine").hidden = doc.format !== "latex";
     const switching = doc.savedFormat && doc.savedFormat !== doc.format;
     $("switch-warning").hidden = !switching;
     $("switch-warning").textContent = switching
@@ -214,6 +262,10 @@ function drawFiles() {
 
 function drawStatus() {
     $("saved").textContent = dirty() ? "Non enregistré" : doc.savedFormat ? "Enregistré" : "Nouveau";
+    const draft = Boolean(doc.meta.draft);
+    $("publish").hidden = !draft;
+    $("save").textContent = draft ? "Enregistrer le brouillon" : "Enregistrer et publier";
+    $("save").classList.toggle("primary", !draft);
 }
 
 function edited() {
@@ -414,7 +466,7 @@ function drawPublished() {
 
 const stamp = () => new Date().toISOString().replace(/[:.]/g, "-");
 
-async function save() {
+async function save(publish = false) {
     const current = doc;
     const content = await buffer(main());
     if (!content.text.trim()) throw new Error("Le code est vide : rien n'a été enregistré.");
@@ -444,6 +496,7 @@ async function save() {
     }
     const fiche = current.meta.fiche || (current.entry.draft ? current.entry.fiche : undefined);
     const meta = { ...current.meta, format: current.format, ...(current.format === "latex" ? { engine: current.engine } : {}), ...(fiche ? { fiche } : {}) };
+    if (publish) delete meta.draft;
     const metaText = JSON.stringify(meta, null, 2) + "\n";
     const previous = state.files["doc.json"] ? await readBlob(state.files["doc.json"]) : "";
     if (metaText !== previous) changes.push({ path: `${prefix()}doc.json`, base64: encode(metaText) });
@@ -451,7 +504,9 @@ async function save() {
     await commit(state, changes, `${current.id} : mise à jour (${current.format})`);
 
     await reload(current);
-    say("Enregistré. La compilation démarre sur GitHub Actions.");
+    await refreshTree();
+    drawList();
+    say(current.meta.draft ? "Brouillon enregistré. Rien n'est publié." : "Enregistré. La compilation démarre sur GitHub Actions.");
 }
 
 // Relit l'état du dépôt après une écriture, sans perdre les fichiers modifiés non enregistrés
@@ -477,35 +532,102 @@ async function reload(current, keep = false) {
 
 /* ---------- Fichiers et versions ---------- */
 
-async function attach(files) {
+// Nom de fichier sûr : les accents et les espaces sont remplacés
+const safeName = (name) => name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w.-]+/g, "-").replace(/^[.-]+/, "");
+
+async function attach(files, folder = target) {
     const state = await snapshot(doc.id);
     const changes = [];
+    let last = "";
     for (const file of files) {
         if (file.size > MAX_UPLOAD) throw new Error(`${file.name} dépasse 10 Mo.`);
-        if (RESERVED.test(file.name) || file.name.startsWith(".")) throw new Error(`${file.name} est un nom réservé.`);
-        const folder = $("attach-folder").value.trim().replace(/^\/+|\/+$/g, "");
-        if (folder && !/^[\w-]+(\/[\w-]+)*$/.test(folder)) throw new Error("Nom de dossier invalide.");
-        const path = folder ? `${folder}/${file.name}` : file.name;
-        doc.buffers.delete(path);
-        changes.push({ path: prefix() + path, base64: toBase64(new Uint8Array(await file.arrayBuffer())) });
+        const name = safeName(file.name);
+        if (!name || RESERVED.test(name)) throw new Error(`${file.name} est un nom réservé.`);
+        const inside = folder || (IMAGE[name.split(".").pop().toLowerCase()] ? "images/" : "");
+        last = inside + name;
+        doc.buffers.delete(last);
+        changes.push({ path: prefix() + last, base64: toBase64(new Uint8Array(await file.arrayBuffer())) });
     }
-    await commit(state, changes, `${doc.id} : pièces jointes`);
+    await commit(state, changes, `${doc.id} : fichiers ajoutés`);
     await reload(doc, true);
-    drawPanel("files");
     say(`${changes.length} fichier(s) ajouté(s).`);
+    if (changes.length === 1 && IMAGE[last.split(".").pop().toLowerCase()]) await showImage(last);
 }
 
-async function newFile() {
-    const path = $("file-name").value.trim();
-    if (!/^([\w-]+\/)*[\w.-]+$/.test(path) || path.startsWith("backups/") || RESERVED.test(path) || !TEXT_FILE.test(path) || path.startsWith(".")) {
-        throw new Error("Nom de fichier invalide (exemple : chapitres/chap2.typ).");
+async function removeFile(path) {
+    if (!confirm(`Supprimer ${path} ? L'historique Git en garde une copie.`)) return;
+    const state = await snapshot(doc.id);
+    const changes = [{ path: prefix() + path, sha: null }];
+    // le dossier reste visible même vide
+    const folder = path.slice(0, path.lastIndexOf("/") + 1);
+    if (folder && !Object.keys(state.files).some((p) => p !== path && p.startsWith(folder))) {
+        changes.push({ path: `${prefix()}${folder}.gitkeep`, base64: "" });
+    }
+    await commit(state, changes, `${doc.id} : ${path} supprimé`);
+    doc.buffers.delete(path);
+    if (doc.path === path) doc.path = main();
+    closePanel();
+    await reload(doc, true);
+}
+
+async function createEntry() {
+    let name = $("file-name").value.trim().replace(/^\/+|\/+$/g, "");
+    if (naming === "folder") {
+        const path = target + name;
+        if (!FOLDER.test(path) || path.startsWith("backups")) throw new Error("Nom de dossier invalide (lettres sans accent, chiffres, - et _).");
+        if (folderNames().includes(path + "/")) throw new Error(`${path}/ existe déjà.`);
+        const state = await snapshot(doc.id);
+        await commit(state, [{ path: `${prefix()}${path}/.gitkeep`, base64: "" }], `${doc.id} : dossier ${path}`);
+        naming = null;
+        target = path + "/";
+        await reload(doc, true);
+        return;
+    }
+    if (!name.includes(".")) name += "." + FORMATS[doc.format].ext;
+    const path = target + name;
+    if (!/^([\w-]+\/)*[\w-][\w.-]*$/.test(path) || path.startsWith("backups/") || RESERVED.test(path) || !TEXT_FILE.test(path)) {
+        throw new Error("Nom de fichier invalide (exemple : chap2.typ).");
     }
     if (doc.files[path] || doc.buffers.has(path)) throw new Error(`${path} existe déjà.`);
     doc.buffers.set(path, { text: "", loaded: null, sha: null });
-    $("file-name").value = "";
-    closePanel();
+    naming = null;
     await showFile(path);
     drawStatus();
+}
+
+function ask(kind) {
+    naming = kind;
+    $("file-name").value = "";
+    $("file-name").placeholder = kind === "folder" ? "nom du dossier" : `chap2.${FORMATS[doc.format].ext}`;
+    drawFiles();
+    $("file-name").focus();
+}
+
+// Code à coller pour afficher une image, relatif au fichier ouvert
+function imageCode(path) {
+    const from = doc.path.split("/").slice(0, -1);
+    const to = path.split("/");
+    while (from.length && from[0] === to[0]) { from.shift(); to.shift(); }
+    const relative = "../".repeat(from.length) + to.join("/");
+    return { typst: `#image("${relative}", width: 80%)`, latex: `\\includegraphics[width=0.8\\linewidth]{${path}}`,
+        markdown: `![](${path})` }[doc.format];
+}
+
+async function showImage(path) {
+    const type = IMAGE[path.split(".").pop().toLowerCase()];
+    const url = URL.createObjectURL(new Blob([await readBytes(doc.files[path])], { type }));
+    drawPanel("image");
+    $("panel-title").textContent = path;
+    const view = $("image-view");
+    if (view.src.startsWith("blob:")) URL.revokeObjectURL(view.src);
+    view.src = url;
+    $("image-code").textContent = imageCode(path);
+    $("image-remove").onclick = () => run(() => removeFile(path));
+}
+
+function insertImage() {
+    editor.insert($("image-code").textContent + "\n");
+    closePanel();
 }
 
 async function importFile(file) {
@@ -517,7 +639,6 @@ async function importFile(file) {
     doc.buffers.get(main()).text = text;
     await showFile(main());
     drawStatus();
-    closePanel();
 }
 
 async function restore(path) {
@@ -540,8 +661,8 @@ function closePanel() {
 
 function drawPanel(name) {
     $("panel").hidden = false;
-    $("panel-title").textContent = { versions: "Versions", files: "Fichiers", new: "Nouvelle fiche" }[name];
-    for (const part of ["versions", "files", "new"]) $(`panel-${part}`).hidden = part !== name;
+    $("panel-title").textContent = name === "versions" ? "Versions" : "Image";
+    for (const part of ["versions", "image"]) $(`panel-${part}`).hidden = part !== name;
     if (name === "versions") {
         const versions = Object.keys(doc.files).filter((p) => p.startsWith("backups/")).sort().reverse().slice(0, 40);
         $("version-list").replaceChildren(...versions.map((path) => {
@@ -555,40 +676,38 @@ function drawPanel(name) {
         }));
         if (!versions.length) $("version-list").replaceChildren(el("li", "", "Aucune version précédente."));
     }
-    if (name === "files") {
-        $("engine-label").hidden = doc.format !== "latex";
-        $("file-sizes").replaceChildren(...Object.keys(doc.files).filter((p) => !p.startsWith("backups/") && p !== "doc.json" && p !== "build.json")
-            .sort().map((p) => el("li", "", p)));
-    }
-    if (name === "new") {
-        $("new-subject").replaceChildren(new Option("Nouvelle matière", ""),
-            ...catalog.map((f) => new Option(f.title, f.id)));
-        if (doc) $("new-subject").value = catalog.some((f) => f.id === doc.subject.key) ? doc.subject.key : "";
-        newSubject();
-    }
 }
 
-function newSubject() {
-    $("new-placement").hidden = Boolean($("new-subject").value);
-}
+/* ---------- Nouveau document ---------- */
 
-async function createFiche() {
-    const id = $("new-id").value.trim();
-    const title = $("new-title").value.trim();
-    const parent = $("new-subject").value;
-    const format = $("new-format").value;
-    const used = subjects().flatMap((s) => [s.key, ...s.docs.map((d) => d.id)]);
-    if (!ID.test(id) || used.includes(id)) throw new Error(`L'identifiant ${id} est invalide ou existe déjà.`);
+async function createFiche({ id, fiche, format, folders, subject }) {
     if (!confirmLoss()) return;
-    // La fiche n'est écrite qu'au premier enregistrement, et publiée après une compilation réussie
-    const fiche = parent ? { title, parent } : { title, semester: $("new-semester").value, category: $("new-category").value };
-    const entry = { id, ...fiche, fiche, label: title, format, draft: true };
-    drafts.unshift(entry);
-    $("new-form").reset();
-    closePanel();
-    await openDoc(entry, subjects().find((s) => s.docs.some((d) => d.id === id)));
-    say("Brouillon créé. Enregistre une source pour le conserver et le publier.");
+    const state = await snapshot(id);
+    if (Object.keys(state.files).length) throw new Error(`Le dossier docs/${id} existe déjà.`);
+    const template = format === "typst" ? `#set page(paper: "a4")\n\n= ${fiche.title.replace(/[\\#$*_`<@\[\]]/g, "\\$&")}\n\n`
+        : FORMATS[format].template;
+    const meta = { format, draft: true, fiche, ...(format === "latex" ? { engine: "pdflatex" } : {}) };
+    const changes = [
+        { path: `docs/${id}/doc.json`, base64: encode(JSON.stringify(meta, null, 2) + "\n") },
+        { path: `docs/${id}/${mainFile(format)}`, base64: encode(template) },
+        ...folders.map((folder) => ({ path: `docs/${id}/${folder}/.gitkeep`, base64: "" })),
+    ];
+    await commit(state, changes, `${id} : nouveau brouillon`);
+    creation.close();
+    doc = null;
+    await refreshTree();
+    const key = subject?.key || id;
+    const module = subjects().find((s) => s.key === key);
+    open.add(key);
+    await openDoc(module.docs.find((d) => d.id === id), module);
+    say("Brouillon créé. Il reste privé tant que tu ne cliques pas sur Publier.");
 }
+
+const creation = setupCreation({
+    subjects,
+    submit: (plan) => run(() => createFiche(plan)),
+    fail: (message) => { $("new-error").textContent = message; },
+});
 
 /* ---------- État de compilation ---------- */
 
@@ -605,6 +724,7 @@ async function showBuild(state, attempt = 0) {
         $("build-state").classList.toggle("error", error);
     };
     if (!state.files["doc.json"]) return report("Aucune source enregistrée.");
+    if (current.meta.draft) return report("Brouillon : non publié. Clique sur Publier quand il est prêt.");
     const status = state.files["build.json"] ? JSON.parse(await readBlob(state.files["build.json"])) : null;
     if (doc !== current) return;
     const fresh = status && JSON.stringify(Object.entries(status.files).sort(([a], [b]) => (a < b ? -1 : 1)))
@@ -672,38 +792,43 @@ $("logout").addEventListener("click", () => {
     location.reload();
 });
 $("doc-search").addEventListener("input", drawList);
-$("new-toggle").addEventListener("click", () => { $("editor").hidden = false; $("empty").hidden = true; drawPanel("new"); });
-$("new-subject").addEventListener("change", newSubject);
-$("new-form").addEventListener("submit", (event) => { event.preventDefault(); run(createFiche); });
+$("new-toggle").addEventListener("click", () => creation.open(doc?.subject));
 document.querySelectorAll("[data-format]").forEach((b) => b.addEventListener("click", () => doc && run(() => changeFormat(b.dataset.format))));
 document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => { mode = b.dataset.mode; refreshPreview(0); }));
 $("open-versions").addEventListener("click", () => doc && drawPanel("versions"));
-$("open-files").addEventListener("click", () => doc && drawPanel("files"));
 $("close-panel").addEventListener("click", closePanel);
-$("save").addEventListener("click", () => doc && run(save));
+$("save").addEventListener("click", () => doc && run(() => save()));
+$("publish").addEventListener("click", () => doc && run(() => save(true)));
 $("compile").addEventListener("click", () => run(compileLatex));
 $("compile-card").addEventListener("click", () => run(compileLatex));
 $("goto").addEventListener("click", () => run(goToProblem));
 $("zoom-in").addEventListener("click", () => typst.zoom(0.25));
 $("zoom-out").addEventListener("click", () => typst.zoom(-0.25));
 $("engine").addEventListener("change", () => { doc.engine = $("engine").value; drawStatus(); });
-$("file-create").addEventListener("click", () => run(newFile));
-for (const [input, action] of [["attach", attach], ["import", (files) => importFile(files[0])]]) {
+$("add-file").addEventListener("click", () => doc && ask("file"));
+$("add-folder").addEventListener("click", () => doc && ask("folder"));
+$("name-form").addEventListener("submit", (event) => { event.preventDefault(); run(createEntry); });
+$("file-name").addEventListener("keydown", (event) => { if (event.key === "Escape") { naming = null; drawFiles(); } });
+$("image-insert").addEventListener("click", insertImage);
+for (const [input, action] of [["attach", (files) => attach(files)], ["import", (files) => importFile(files[0])]]) {
     $(input).addEventListener("change", (event) => {
         const files = [...event.target.files];
         event.target.value = "";
-        if (files.length) run(() => action(files));
+        if (files.length && doc) run(() => action(files));
     });
 }
-$("drop").addEventListener("dragover", (event) => event.preventDefault());
-$("drop").addEventListener("drop", (event) => {
+$("files").addEventListener("dragover", (event) => { event.preventDefault(); $("files").classList.add("over"); });
+$("files").addEventListener("dragleave", () => $("files").classList.remove("over"));
+$("files").addEventListener("drop", (event) => {
     event.preventDefault();
-    if (event.dataTransfer.files.length) run(() => attach([...event.dataTransfer.files]));
+    $("files").classList.remove("over");
+    const folder = event.target.closest("[data-folder]")?.dataset.folder;
+    if (event.dataTransfer.files.length && doc) run(() => attach([...event.dataTransfer.files], folder || target));
 });
 document.addEventListener("keydown", (event) => {
     if ((event.ctrlKey || event.metaKey) && event.key === "s" && doc) {
         event.preventDefault();
-        run(save);
+        run(() => save());
     }
     if (event.key === "Escape") closePanel();
 });

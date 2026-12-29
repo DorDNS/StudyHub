@@ -38,6 +38,10 @@ export function createEditor(host, onSave, onChange) {
             silent = false;
         },
         get: () => view.state.doc.toString(),
+        insert(text) {
+            view.dispatch(view.state.replaceSelection(text));
+            view.focus();
+        },
         goToLine(number) {
             const line = view.state.doc.line(Math.min(Math.max(number, 1), view.state.doc.lines));
             view.dispatch({ selection: { anchor: line.from }, effects: EditorView.scrollIntoView(line.from, { y: "center" }) });

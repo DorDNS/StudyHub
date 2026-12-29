@@ -109,10 +109,20 @@ def documents():
             yield folder.name, folder
 
 
+def is_draft(folder):
+    """Un brouillon reste dans le dépôt privé tant que l'éditeur ne l'a pas publié."""
+    try:
+        return json.loads((folder / "doc.json").read_text(encoding="utf-8")).get("draft") is True
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
 def compile_all():
     OUT.mkdir(parents=True, exist_ok=True)
     results = {}
     for doc_id, folder in documents():
+        if is_draft(folder):
+            continue
         files = inputs(doc_id)
         status = folder / "build.json"
         if not FORCE and status.is_file() and not status.is_symlink():
@@ -156,6 +166,10 @@ def link_to(entry, doc_id, note):
         entry["pdf"] = f"pdf/{doc_id}.pdf"
 
 
+KINDS = {"methods": "Fiche Méthodes", "handout": "Polycopié", "formulas": "Formulaire",
+         "revision": "Fiche de Révisions", "recap": "Récap", "notes": "Notes"}
+
+
 def add_to_catalog(catalog, doc_id, fiche, note=False):
     fiches = catalog["fiches"]
     for top in fiches:
@@ -163,21 +177,30 @@ def add_to_catalog(catalog, doc_id, fiche, note=False):
             if entry.get("id") == doc_id and "items" not in entry:
                 link_to(entry, doc_id, note)
                 return
-    entry = {"id": doc_id, "title": text(fiche.get("title"), doc_id)}
+    kind = fiche.get("kind") if fiche.get("kind") in KINDS else None
+    entry = {"id": doc_id, **({"kind": kind} if kind else {})}
     link_to(entry, doc_id, note)
-    group = next((f for f in fiches if f.get("id") == fiche.get("parent")), None)
+    item = {"badge": "Fiche", "title": text(fiche.get("label"), "") or KINDS.get(kind) or text(fiche.get("title"), doc_id), **entry}
+    parent = fiche.get("parent")
+    if not (isinstance(parent, str) and ID.fullmatch(parent)):
+        parent = None
+    group = next((f for f in fiches if f.get("id") == (parent or doc_id)), None)
     if group:
-        if "items" not in group:  # la matière n'avait qu'un document : elle devient un groupe
+        if "items" not in group:  # le module n'avait qu'un document : il devient un groupe
             first = {key: group.pop(key) for key in ("pdf", "url", "previousUrl", "kind") if key in group}
-            group["items"] = [{"badge": "Fiche", "id": group["id"], "title": "Fiche", **first}]
+            group["items"] = [{"badge": "Fiche", "id": group["id"], "title": KINDS.get(first.get("kind"), "Fiche"), **first}]
             group.setdefault("pageTitle", group["title"])
-        group["items"].append({"badge": "Fiche", **entry})
-    else:
-        semester = text(fiche.get("semester"), "S9")
-        category = text(fiche.get("category"), "cs")
-        fiches.append({**entry,
-                       "semester": semester if re.fullmatch(r"S\d{1,2}", semester) else "S9",
-                       "category": category if category in CATEGORIES else "cs"})
+        group["items"].append(item)
+        return
+    semester = text(fiche.get("semester"), "S9")
+    category = text(fiche.get("category"), "cs")
+    code = text(fiche.get("code"), "")[:16]
+    module = {"id": parent or doc_id, "title": text(fiche.get("title"), doc_id),
+              **({"code": code} if code else {}),
+              "semester": semester if re.fullmatch(r"S\d{1,2}", semester) else "S9",
+              "category": category if category in CATEGORIES else "cs"}
+    # le second document d'un module peut être publié avant le premier
+    fiches.append({**module, "items": [item]} if parent else {**module, **entry})
 
 
 def small_file(path):

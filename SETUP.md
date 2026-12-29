@@ -75,6 +75,12 @@ politique de sécurité (CSP) sur les pages ; aucune dépendance chargée depuis
   `python3 tools/import-hackmd.py "/chemin/vers/StudyHub-sources"`, vérifiez, puis
   `git add docs`, commit et push dans le dépôt privé.
 
+## Créer un document
+
+"+ Nouveau document" : semestre, module (nom, code, UE), type, format, dossiers. Le document est
+un brouillon privé, visible dans l'éditeur seulement, jusqu'au clic sur "Publier".
+Les images vont dans `images/` : importez-les, puis "Insérer dans le code".
+
 ## Modifier l'éditeur
 
 Le code est dans `editor/src`. Après modification :

@@ -39,12 +39,12 @@
         </header>
         <div class="body">
             <nav class="sidebar" aria-label="Fiches">
+                <button id="new-toggle" type="button" class="primary">+ Nouveau document</button>
                 <input id="doc-search" type="search" placeholder="Matière, code ou module" aria-label="Chercher une fiche">
                 <div id="doc-list"></div>
-                <button id="new-toggle" type="button">Nouvelle fiche</button>
             </nav>
             <main>
-                <p id="empty">Choisis une fiche à gauche, ou crée-en une.</p>
+                <p id="empty">Choisis un document à gauche, ou crée-en un avec « + Nouveau document ».</p>
                 <div id="editor" hidden>
                     <div class="toolbar">
                         <span id="doc-code" class="code-badge" hidden></span>
@@ -56,14 +56,29 @@
                         </div>
                         <span id="saved"></span>
                         <button id="open-versions" type="button">Versions</button>
-                        <button id="open-files" type="button">Fichiers</button>
                         <button id="save" type="button" class="primary">Enregistrer et publier</button>
+                        <button id="publish" type="button" class="primary" hidden>Publier</button>
                     </div>
                     <p id="switch-warning" class="warning" hidden></p>
                     <div class="split">
                         <section class="source" aria-label="Code source">
                             <div class="columns">
-                                <nav id="file-list" aria-label="Fichiers de la fiche"></nav>
+                                <nav id="files" aria-label="Fichiers du document">
+                                    <h2>Fichiers</h2>
+                                    <div class="file-actions">
+                                        <button id="add-file" type="button">+ Fichier</button>
+                                        <button id="add-folder" type="button">+ Dossier</button>
+                                        <label class="upload">Importer des fichiers ou images<input id="attach" type="file" multiple></label>
+                                    </div>
+                                    <p id="target"></p>
+                                    <form id="name-form" hidden>
+                                        <input id="file-name" aria-label="Nom">
+                                        <button type="submit">Créer</button>
+                                    </form>
+                                    <div id="file-list"></div>
+                                    <p class="hint">Tu peux aussi glisser des fichiers ici.</p>
+                                    <label class="replace">Remplacer le code par un fichier<input id="import" type="file" accept=".tex,.typ,.md"></label>
+                                </nav>
                                 <div id="code"></div>
                             </div>
                             <div id="problem" role="alert" hidden>
@@ -80,6 +95,11 @@
                                 </div>
                                 <span id="timing" role="status"></span>
                                 <button id="compile" type="button" class="primary" hidden>Compiler</button>
+                                <select id="engine" aria-label="Moteur LaTeX" hidden>
+                                    <option value="pdflatex">pdfLaTeX</option>
+                                    <option value="xelatex">XeLaTeX</option>
+                                    <option value="lualatex">LuaLaTeX</option>
+                                </select>
                                 <span id="page-number"></span>
                                 <span id="zoom">
                                     <button id="zoom-out" type="button" aria-label="Zoom arrière">-</button>
@@ -107,46 +127,11 @@
                                 <ul id="version-list"></ul>
                                 <p>Une copie est gardée à chaque enregistrement et à chaque changement de format.</p>
                             </div>
-                            <div id="panel-files">
-                                <label id="drop" class="drop">Déposer des fichiers ou parcourir (10 Mo max)<input id="attach" type="file" multiple></label>
-                                <label>Dans le dossier (facultatif) <input id="attach-folder" placeholder="images"></label>
-                                <label>Importer un fichier dans le code <input id="import" type="file" accept=".tex,.typ,.md"></label>
-                                <label>Nouveau fichier texte <input id="file-name" placeholder="chapitres/chap2.typ"></label>
-                                <button id="file-create" type="button">Créer le fichier</button>
-                                <label id="engine-label">Moteur LaTeX
-                                    <select id="engine">
-                                        <option value="pdflatex">pdfLaTeX</option>
-                                        <option value="xelatex">XeLaTeX</option>
-                                        <option value="lualatex">LuaLaTeX</option>
-                                    </select>
-                                </label>
-                                <ul id="file-sizes"></ul>
-                            </div>
-                            <div id="panel-new">
-                                <form id="new-form">
-                                    <label>Titre <input id="new-title" required></label>
-                                    <label>Identifiant <input id="new-id" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="st2nosql" required></label>
-                                    <label>Matière <select id="new-subject"></select></label>
-                                    <label>Format
-                                        <select id="new-format">
-                                            <option value="typst">Typst</option>
-                                            <option value="latex">LaTeX</option>
-                                            <option value="markdown">Markdown</option>
-                                        </select>
-                                    </label>
-                                    <div id="new-placement">
-                                        <label>Semestre <input id="new-semester" pattern="S[0-9]{1,2}" value="S9"></label>
-                                        <label>Catégorie
-                                            <select id="new-category">
-                                                <option value="cs">Informatique</option>
-                                                <option value="math">Mathématiques</option>
-                                                <option value="phy">Physique</option>
-                                                <option value="gf">Formation générale</option>
-                                            </select>
-                                        </label>
-                                    </div>
-                                    <button type="submit" class="primary">Créer la fiche</button>
-                                </form>
+                            <div id="panel-image">
+                                <img id="image-view" alt="Image sélectionnée">
+                                <code id="image-code"></code>
+                                <button id="image-insert" type="button" class="primary">Insérer dans le code</button>
+                                <button id="image-remove" type="button">Supprimer l'image</button>
                             </div>
                         </aside>
                     </div>
@@ -154,6 +139,50 @@
             </main>
         </div>
     </div>
+
+    <dialog id="new-dialog" aria-labelledby="new-title">
+        <form id="new-form">
+            <h2 id="new-title">Nouveau document</h2>
+            <fieldset>
+                <legend>1. Semestre</legend>
+                <div id="new-semesters" class="chips"></div>
+                <input id="new-semester" type="number" min="1" max="99" placeholder="Numéro du semestre" aria-label="Numéro du semestre" hidden>
+            </fieldset>
+            <fieldset>
+                <legend>2. Module</legend>
+                <select id="new-module" aria-label="Module"></select>
+                <div id="new-module-fields">
+                    <div class="pair">
+                        <label>Nom du module <input id="new-name" maxlength="120" placeholder="NoSQL Databases"></label>
+                        <label>Code <input id="new-code" maxlength="16" placeholder="ST2NSQ"></label>
+                    </div>
+                    <div>
+                        <span class="field">UE</span>
+                        <div id="new-categories" class="chips"></div>
+                    </div>
+                </div>
+            </fieldset>
+            <fieldset>
+                <legend>3. Document</legend>
+                <div id="new-kinds" class="chips"></div>
+                <div id="new-formats" class="chips"></div>
+            </fieldset>
+            <fieldset>
+                <legend>4. Dossiers</legend>
+                <div class="chips">
+                    <label class="chip"><input type="checkbox" name="folder" value="images" checked><span>images/</span></label>
+                    <label class="chip"><input type="checkbox" name="folder" value="chapitres"><span>chapitres/</span></label>
+                </div>
+                <input id="new-folders" placeholder="Autres dossiers, séparés par des virgules" aria-label="Autres dossiers">
+            </fieldset>
+            <pre id="new-tree"></pre>
+            <p id="new-error" role="alert"></p>
+            <div class="dialog-actions">
+                <button id="new-cancel" type="button">Annuler</button>
+                <button type="submit" class="primary">Créer le brouillon</button>
+            </div>
+        </form>
+    </dialog>
 </body>
 
 </html>
