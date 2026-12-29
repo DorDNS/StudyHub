@@ -50,6 +50,7 @@
     },
     {
       "id": "algo-sdd2",
+      "code": "TI301",
       "title": "Algorithmique et Structures de Données 2",
       "semester": "S3",
       "category": "cs",
@@ -58,6 +59,7 @@
     },
     {
       "id": "cours-linux",
+      "code": "TI307",
       "title": "Introduction au système Linux",
       "semester": "S3",
       "category": "cs",
@@ -555,6 +557,7 @@
     },
     {
       "id": "machine-learning-2",
+      "code": "ST2ML2",
       "title": "Machine Learning 2",
       "semester": "S8",
       "category": "cs",
@@ -586,6 +589,7 @@
     },
     {
       "id": "innov-marketing",
+      "code": "FE2MKTG",
       "title": "Innovation et Marketing",
       "semester": "S8",
       "category": "gf",
