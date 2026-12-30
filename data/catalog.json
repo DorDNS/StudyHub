@@ -55,7 +55,8 @@
       "semester": "S3",
       "category": "cs",
       "url": "https://dordns.github.io/algo-sdd2/",
-      "kind": "online"
+      "kind": "online",
+      "button": "Recueil d'algorithmes"
     },
     {
       "id": "cours-linux",
