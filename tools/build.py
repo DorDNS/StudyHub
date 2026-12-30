@@ -27,6 +27,7 @@ MAX_PDF = 50 * 1024 * 1024
 MAX_FILE = 10 * 1024 * 1024
 ASSET = re.compile(r"[\w.-]+\.(png|jpe?g|gif|webp|svg)", re.I)
 TOOLS = Path(__file__).resolve().parent
+WEB = re.compile(r"https://[^\s\"'<>]{3,500}")
 
 
 def git(repo, *args):
@@ -78,6 +79,14 @@ def compile_doc(folder, out):
         try:
             meta = json.loads((work / "doc.json").read_text(encoding="utf-8"))
             fmt = meta.get("format")
+            fiche = meta.get("fiche") if isinstance(meta.get("fiche"), dict) else {}
+            if isinstance(meta.get("button"), str):
+                fiche = {**fiche, "button": meta["button"]}
+            if fmt == "link":  # cours en ligne : rien à compiler
+                url = meta.get("url")
+                if not (isinstance(url, str) and WEB.fullmatch(url)):
+                    return False, "Adresse invalide (https:// attendu).", fiche, fmt
+                return True, "", {**fiche, "url": url}, fmt
             if fmt == "markdown":
                 result_file = Path(tmp) / "note.json"
                 assets = Path(tmp) / "assets"
@@ -98,8 +107,7 @@ def compile_doc(folder, out):
                 shutil.copytree(assets, out / f"{doc_id}.files", dirs_exist_ok=True)
         elif ok:
             shutil.copy(result_file, out / f"{doc_id}.pdf")
-        fiche = meta.get("fiche")
-        return ok, "" if ok else log[-6000:], fiche if isinstance(fiche, dict) else {}, fmt
+        return ok, "" if ok else log[-6000:], fiche, fmt
 
 
 def documents():
@@ -167,7 +175,23 @@ def link_to(entry, doc_id, note):
 
 
 KINDS = {"methods": "Fiche Méthodes", "handout": "Polycopié", "formulas": "Formulaire",
-         "revision": "Fiche de Révisions", "recap": "Récap", "notes": "Notes"}
+         "revision": "Fiche de Révisions", "recap": "Récap", "notes": "Notes", "online": "Cours en ligne"}
+
+
+def point(entry, doc_id, fiche, note):
+    """Adresse et nom du bouton d'une entrée."""
+    url = fiche.get("url")
+    if isinstance(url, str) and WEB.fullmatch(url):
+        entry.pop("pdf", None)
+        entry["url"], entry["kind"] = url, "online"
+    else:
+        link_to(entry, doc_id, note)
+    if "button" in fiche:  # nom vide : retour au nom par défaut
+        name = text(fiche["button"], "")[:60]
+        if name:
+            entry["button"] = name
+        else:
+            entry.pop("button", None)
 
 
 def add_to_catalog(catalog, doc_id, fiche, note=False):
@@ -175,11 +199,11 @@ def add_to_catalog(catalog, doc_id, fiche, note=False):
     for top in fiches:
         for entry in [top, *top.get("items", [])]:
             if entry.get("id") == doc_id and "items" not in entry:
-                link_to(entry, doc_id, note)
+                point(entry, doc_id, fiche, note)
                 return
     kind = fiche.get("kind") if fiche.get("kind") in KINDS else None
     entry = {"id": doc_id, **({"kind": kind} if kind else {})}
-    link_to(entry, doc_id, note)
+    point(entry, doc_id, fiche, note)
     item = {"badge": "Fiche", "title": text(fiche.get("label"), "") or KINDS.get(kind) or text(fiche.get("title"), doc_id), **entry}
     parent = fiche.get("parent")
     if not (isinstance(parent, str) and ID.fullmatch(parent)):
@@ -187,7 +211,7 @@ def add_to_catalog(catalog, doc_id, fiche, note=False):
     group = next((f for f in fiches if f.get("id") == (parent or doc_id)), None)
     if group:
         if "items" not in group:  # le module n'avait qu'un document : il devient un groupe
-            first = {key: group.pop(key) for key in ("pdf", "url", "previousUrl", "kind") if key in group}
+            first = {key: group.pop(key) for key in ("pdf", "url", "previousUrl", "kind", "button") if key in group}
             group["items"] = [{"badge": "Fiche", "id": group["id"], "title": KINDS.get(first.get("kind"), "Fiche"), **first}]
             group.setdefault("pageTitle", group["title"])
         group["items"].append(item)
@@ -208,6 +232,8 @@ def small_file(path):
 
 
 def valid_output(doc_id, result):
+    if result.get("format") == "link":
+        return bool(WEB.fullmatch(str(result["fiche"].get("url", ""))))
     if result.get("format") != "markdown":
         return valid_pdf(OUT / f"{doc_id}.pdf")
     note = OUT / f"{doc_id}.note.json"
@@ -247,7 +273,8 @@ def publish_site(results):
         (SITE / "notes").mkdir(exist_ok=True)
         for doc_id, result in results.items():
             note = result.get("format") == "markdown"
-            copy_output(doc_id, note)
+            if result.get("format") != "link":
+                copy_output(doc_id, note)
             add_to_catalog(catalog, doc_id, result["fiche"], note)
         path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         git(SITE, "add", "--all", "pdf", "data/catalog.json", *(["notes"] if any((SITE / "notes").iterdir()) or git(SITE, "ls-files", "notes") else []))

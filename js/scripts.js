@@ -56,6 +56,7 @@ const coursePage = (fiche) => fiche.page || "course.html?id=" + encodeURICompone
 
 function docLabel(entry) {
     const t = TEXT[lang];
+    if (entry.button) return entry.button; // nom choisi dans l'éditeur, identique dans les deux langues
     if (t.kinds[entry.kind]) return t.kinds[entry.kind];
     if (entry.items) return t.kinds.sheet;
     return entry.title;
@@ -145,7 +146,7 @@ function drawCourse(fiches, root) {
             : course.list === "modules" ? `${t.module} ${index + 1}` : "";
         const anchor = link(href, "");
         if (label) anchor.append(el("span", "num", label));
-        anchor.append(el("span", "name", label ? item.subtitle || item.title : t.kinds[item.kind] || item.title));
+        anchor.append(el("span", "name", item.button || (label ? item.subtitle || item.title : t.kinds[item.kind] || item.title)));
         const li = el("li");
         li.append(anchor);
         rows.append(li);

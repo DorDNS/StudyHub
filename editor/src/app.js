@@ -4,13 +4,16 @@ import { FORMATS, formatOfFile, mainFile } from "./formats.js";
 import { createEditor } from "./code-editor.js";
 import { createTypstPreview } from "./typst-preview.js";
 import { FOLDER, KINDS, setupCreation } from "./create.js";
+import { setupSettings } from "./settings.js";
 
 const TEXT_FILE = /\.(tex|typ|md|sty|cls|bib|txt|csv|json|ya?ml|toml|xml|tikz|bst)$/i;
 const IMAGE = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", svg: "image/svg+xml" };
 const MAX_UPLOAD = 10 * 1024 * 1024;
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const RESERVED = /^(main\.(tex|typ|md)|doc\.json|build\.json)$/i;
-const LABELS = { ...KINDS, online: "Cours en ligne" };
+const LABELS = KINDS;
+// Cours en ligne : une adresse https, hors anciennes notes HackMD
+const isLink = (e) => /^https:\/\//.test(e.url || "") && !e.url.includes("hackmd");
 const EXT = { typst: ".typ", latex: ".tex", markdown: ".md" };
 
 const $ = (id) => document.getElementById(id);
@@ -46,7 +49,7 @@ async function refreshTree() {
     drafts = await Promise.all(state.docs.filter((d) => ID.test(d.id) && !known.has(d.id))
         .map(async (d) => {
             const meta = JSON.parse(await readBlob(d.sha));
-            return { id: d.id, ...meta.fiche, fiche: meta.fiche, format: meta.format, draft: true, pending: !meta.draft };
+            return { id: d.id, ...meta.fiche, fiche: meta.fiche, format: meta.format, button: meta.button, url: meta.url, draft: true, pending: !meta.draft };
         }));
     return state;
 }
@@ -55,7 +58,7 @@ async function refreshTree() {
 function subjects() {
     const list = catalog.map((f) => ({
         key: f.id, name: f.title, code: codeOf(f), semester: f.semester, fiche: f,
-        docs: (f.items || [f]).map((e) => ({ ...e, label: e === f ? LABELS[e.kind] || "Fiche" : [e.title, e.subtitle].filter(Boolean).join(" · ") })),
+        docs: (f.items || [f]).map((e) => ({ ...e, label: e.button || (e === f ? LABELS[e.kind] || "Fiche" : [e.title, e.subtitle].filter(Boolean).join(" · ")) })),
     }));
     // Documents pas encore publiés, rangés dans leur module (existant ou nouveau)
     for (const draft of drafts) {
@@ -66,7 +69,7 @@ function subjects() {
                 fiche: { id: key, category: draft.category }, docs: [] };
             list.push(subject);
         }
-        subject.docs.push({ ...draft, label: draft.label || draft.title || draft.id });
+        subject.docs.push({ ...draft, label: draft.button || draft.label || draft.title || draft.id });
     }
     return list.sort((a, b) => Number(a.semester?.slice(1)) - Number(b.semester?.slice(1)));
 }
@@ -115,7 +118,7 @@ function drawList() {
             item.setAttribute("aria-current", String(doc?.id === entry.id));
             item.title = entry.label;
             item.append(el("span", "name", entry.label),
-                el("small", "", entry.draft ? (entry.pending ? "en attente" : "brouillon") : format ? EXT[format] : entry.url?.includes("hackmd") ? "HackMD" : "PDF"));
+                el("small", "", entry.draft ? (entry.pending ? "en attente" : "brouillon") : format ? EXT[format] : entry.url?.includes("hackmd") ? "HackMD" : isLink(entry) ? "lien" : "PDF"));
             group.append(item);
         }
         group.append(button("add-doc", "+ Ajouter un document", () => creation.open(subject)));
@@ -135,12 +138,14 @@ const confirmLoss = () => !dirty() || confirm("Les modifications non enregistré
 
 
 async function openDoc(entry, subject) {
-    if (!confirmLoss()) return;
-    clearTimeout(poll);
-    clearTimeout(latexPoll);
     const state = await snapshot(entry.id);
     tree = state.all;
     const meta = state.files["doc.json"] ? JSON.parse(await readBlob(state.files["doc.json"])) : {};
+    // un cours en ligne n'a pas de code : seuls ses réglages s'ouvrent, l'éditeur ne change pas
+    if (meta.format === "link" || (!state.files["doc.json"] && isLink(entry))) return showSettings(entry, subject, meta, true);
+    if (!confirmLoss()) return;
+    clearTimeout(poll);
+    clearTimeout(latexPoll);
     const hackmd = !state.files["doc.json"] && entry.url?.includes("hackmd");
     const format = FORMATS[meta.format] ? meta.format : entry.draft ? entry.format || "typst" : hackmd ? "markdown" : "typst";
     const exists = Boolean(state.files[mainFile(format)]);
@@ -678,23 +683,57 @@ function drawPanel(name) {
     }
 }
 
+/* ---------- Réglages : nom du bouton, adresse d'un cours en ligne ---------- */
+
+function showSettings(entry, subject, meta, link) {
+    settings.open({ entry, meta, link, id: entry.id, title: `${subject.name} · ${entry.label}`,
+        placeholder: LABELS[entry.kind] || "Fiche" });
+}
+
+async function saveSettings({ entry, id, link, button, url, publish }) {
+    const state = await snapshot(id);
+    const previous = state.files["doc.json"] ? JSON.parse(await readBlob(state.files["doc.json"])) : null;
+    if (!previous && !link) throw new Error("Enregistre d'abord le code de ce document.");
+    const meta = { ...(previous || { format: "link", fiche: { kind: "online" } }), button, ...(link ? { url } : {}) };
+    if (link && publish) delete meta.draft;
+    await commit(state, [{ path: `docs/${id}/doc.json`, base64: encode(JSON.stringify(meta, null, 2) + "\n") }], `${id} : réglages`);
+    settings.close();
+    Object.assign(entry, { button }, link ? { url } : {});
+    const listed = catalog.flatMap((f) => f.items || [f]).find((e) => e.id === id);
+    if (listed) Object.assign(listed, { button }, link ? { url } : {});
+    await refreshTree();
+    if (doc?.id === id) {
+        doc.meta = meta;
+        const after = await snapshot(id);
+        doc.files = after.files;
+        drawStatus();
+        await showBuild(after);
+    }
+    drawList();
+    say(meta.draft ? "Enregistré. Rien n'est publié tant que le document est en brouillon." : "Enregistré. Le site se met à jour dans quelques minutes.");
+}
+
+const settings = setupSettings({ submit: (data) => run(() => saveSettings(data)) });
+
 /* ---------- Nouveau document ---------- */
 
-async function createFiche({ id, fiche, format, folders, subject }) {
-    if (!confirmLoss()) return;
+async function createFiche({ id, fiche, format, folders, subject, button, url }) {
+    const link = format === "link";
+    if (!link && !confirmLoss()) return;
     const state = await snapshot(id);
     if (Object.keys(state.files).length) throw new Error(`Le dossier docs/${id} existe déjà.`);
     const template = format === "typst" ? `#set page(paper: "a4")\n\n= ${fiche.title.replace(/[\\#$*_`<@\[\]]/g, "\\$&")}\n\n`
-        : FORMATS[format].template;
-    const meta = { format, draft: true, fiche, ...(format === "latex" ? { engine: "pdflatex" } : {}) };
+        : link ? "" : FORMATS[format].template;
+    const meta = { format, draft: true, fiche, ...(button ? { button } : {}), ...(link ? { url } : {}),
+        ...(format === "latex" ? { engine: "pdflatex" } : {}) };
     const changes = [
         { path: `docs/${id}/doc.json`, base64: encode(JSON.stringify(meta, null, 2) + "\n") },
-        { path: `docs/${id}/${mainFile(format)}`, base64: encode(template) },
+        ...(link ? [] : [{ path: `docs/${id}/${mainFile(format)}`, base64: encode(template) }]),
         ...folders.map((folder) => ({ path: `docs/${id}/${folder}/.gitkeep`, base64: "" })),
     ];
     await commit(state, changes, `${id} : nouveau brouillon`);
     creation.close();
-    doc = null;
+    if (!link) doc = null;
     await refreshTree();
     const key = subject?.key || id;
     const module = subjects().find((s) => s.key === key);
@@ -797,6 +836,7 @@ document.querySelectorAll("[data-format]").forEach((b) => b.addEventListener("cl
 document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => { mode = b.dataset.mode; refreshPreview(0); }));
 $("open-versions").addEventListener("click", () => doc && drawPanel("versions"));
 $("close-panel").addEventListener("click", closePanel);
+$("open-settings").addEventListener("click", () => doc && showSettings(subjects().find((s) => s.key === doc.subject.key)?.docs.find((d) => d.id === doc.id) || doc.entry, doc.subject, doc.meta, false));
 $("save").addEventListener("click", () => doc && run(() => save()));
 $("publish").addEventListener("click", () => doc && run(() => save(true)));
 $("compile").addEventListener("click", () => run(compileLatex));

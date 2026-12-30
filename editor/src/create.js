@@ -1,7 +1,9 @@
 // Formulaire « Nouveau document » : semestre, module, document, dossiers.
+import { WEB } from "./settings.js";
+
 const $ = (id) => document.getElementById(id);
 
-export const KINDS = { methods: "Fiche Méthodes", handout: "Polycopié", formulas: "Formulaire", revision: "Fiche de Révisions", recap: "Récap", notes: "Notes" };
+export const KINDS = { methods: "Fiche Méthodes", handout: "Polycopié", formulas: "Formulaire", revision: "Fiche de Révisions", recap: "Récap", notes: "Notes", online: "Cours en ligne" };
 const FIELDS = { math: "Mathématiques", cs: "Informatique", phy: "Physique", gf: "Formation générale" };
 const FORMAT_LABELS = { typst: "Typst", latex: "LaTeX", markdown: "Markdown" };
 const EXT = { typst: "typ", latex: "tex", markdown: "md" };
@@ -50,11 +52,13 @@ export function setupCreation({ subjects, submit, fail }) {
         const name = subject ? subject.name : $("new-name").value.trim();
         const code = subject ? subject.code : $("new-code").value.trim().toUpperCase();
         const kind = value("kind");
-        const format = value("format");
+        const format = kind === "online" ? "link" : value("format");
+        const button = $("new-button").value.trim();
+        const url = $("new-url").value.trim();
         const base = subject ? `${subject.key}-${slug(KINDS[kind])}` : slug(code || name);
         const id = base ? free(base) : "";
         const fiche = {
-            title: name, label: KINDS[kind], kind,
+            title: name, label: button || KINDS[kind], kind,
             semester: subject ? subject.semester : semester(),
             category: subject ? subject.fiche.category || "cs" : value("category"),
             ...(code ? { code } : {}),
@@ -62,7 +66,7 @@ export function setupCreation({ subjects, submit, fail }) {
         };
         const folders = [...form.querySelectorAll("input[name=folder]:checked")].map((i) => i.value)
             .concat($("new-folders").value.split(",").map((f) => f.trim().replace(/^\/+|\/+$/g, "")).filter(Boolean));
-        return { id, name, code, format, fiche, folders: [...new Set(folders)], subject };
+        return { id, name, code, format, fiche, button, url, folders: format === "link" ? [] : [...new Set(folders)], subject };
     }
 
     function refresh() {
@@ -71,8 +75,13 @@ export function setupCreation({ subjects, submit, fail }) {
         $("new-module-fields").hidden = existing;
         $("new-name").required = !existing;
         const plan = read();
+        const link = plan.format === "link";
+        $("new-formats").hidden = $("new-folder-set").hidden = link;
+        $("new-link").hidden = !link;
+        $("new-url").required = link;
+        $("new-button").placeholder = KINDS[value("kind")];
         const lines = [`${plan.fiche.semester || "S?"} / ${plan.name || "Nom du module"} / ${plan.fiche.label}`,
-            `    main.${EXT[plan.format]}`, ...plan.folders.map((f) => `    ${f}/`)];
+            ...(link ? [`    lien : ${plan.url || "https://..."}`] : [`    main.${EXT[plan.format]}`, ...plan.folders.map((f) => `    ${f}/`)])];
         $("new-tree").textContent = lines.join("\n");
     }
 
@@ -88,6 +97,7 @@ export function setupCreation({ subjects, submit, fail }) {
         if (bad) return fail(`Nom de dossier invalide : ${bad} (lettres sans accent, chiffres, - et _).`);
         if (!/^S\d{1,2}$/.test(plan.fiche.semester)) return fail("Indique le numéro du semestre.");
         if (!plan.id) return fail("Indique le nom du module.");
+        if (plan.format === "link" && !WEB.test(plan.url)) return fail("L'adresse du cours doit commencer par https://");
         fail("");
         submit(plan);
     });

@@ -55,6 +55,7 @@
                             <button type="button" data-format="markdown">Markdown</button>
                         </div>
                         <span id="saved"></span>
+                        <button id="open-settings" type="button">Nom du bouton</button>
                         <button id="open-versions" type="button">Versions</button>
                         <button id="save" type="button" class="primary">Enregistrer et publier</button>
                         <button id="publish" type="button" class="primary" hidden>Publier</button>
@@ -166,8 +167,12 @@
                 <legend>3. Document</legend>
                 <div id="new-kinds" class="chips"></div>
                 <div id="new-formats" class="chips"></div>
+                <div id="new-link" hidden>
+                    <label>Adresse du cours <input id="new-url" type="url" placeholder="https://..."></label>
+                </div>
+                <label>Nom du bouton sur le site (facultatif) <input id="new-button" maxlength="60"></label>
             </fieldset>
-            <fieldset>
+            <fieldset id="new-folder-set">
                 <legend>4. Dossiers</legend>
                 <div class="chips">
                     <label class="chip"><input type="checkbox" name="folder" value="images" checked><span>images/</span></label>
@@ -180,6 +185,23 @@
             <div class="dialog-actions">
                 <button id="new-cancel" type="button">Annuler</button>
                 <button type="submit" class="primary">Créer le brouillon</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="settings-dialog" aria-labelledby="settings-title">
+        <form id="settings-form" novalidate>
+            <h2 id="settings-title"></h2>
+            <label>Nom du bouton sur le site <input id="settings-button" maxlength="60"></label>
+            <div id="settings-link" hidden>
+                <label>Adresse du cours en ligne <input id="settings-url" type="url" placeholder="https://..."></label>
+                <a id="settings-open" target="_blank" rel="noopener noreferrer">Ouvrir le lien</a>
+            </div>
+            <p id="settings-error" role="alert"></p>
+            <div class="dialog-actions">
+                <button id="settings-cancel" type="button">Annuler</button>
+                <button id="settings-draft" type="submit" value="draft">Enregistrer le brouillon</button>
+                <button id="settings-save" type="submit" value="publish" class="primary"></button>
             </div>
         </form>
     </dialog>
