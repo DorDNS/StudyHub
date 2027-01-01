@@ -582,8 +582,23 @@
       "title": "Culture Économique et Financière de l'Ingénieur 2",
       "semester": "S7",
       "category": "gf",
-      "pdf": "pdf/fe2gfi2.pdf",
-      "kind": "revision"
+      "items": [
+        {
+          "badge": "Fiche",
+          "id": "fe2gfi2",
+          "title": "Fiche de Révisions",
+          "pdf": "pdf/fe2gfi2.pdf",
+          "kind": "revision"
+        },
+        {
+          "badge": "Fiche",
+          "title": "Polycopié",
+          "id": "fe2gfi2-polycopie",
+          "kind": "handout",
+          "pdf": "pdf/fe2gfi2-polycopie.pdf"
+        }
+      ],
+      "pageTitle": "Culture Économique et Financière de l'Ingénieur 2"
     },
     {
       "id": "st2cxo",
