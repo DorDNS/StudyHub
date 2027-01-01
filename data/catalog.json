@@ -451,8 +451,8 @@
       "title": "Recherche Opérationnelle",
       "semester": "S6",
       "category": "math",
-      "pdf": "pdf/sm602.pdf",
-      "kind": "methods"
+      "kind": "methods",
+      "pdf": "pdf/sm602.pdf"
     },
     {
       "id": "sm604",
