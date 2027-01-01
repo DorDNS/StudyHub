@@ -32,7 +32,8 @@ function locate(catalog) {
         const index = items.findIndex((item) => item.id === id && item.url === `note.html?id=${id}`);
         if (index < 0) continue;
         const readable = (item) => item && (item.url || item.pdf) ? item : null;
-        return { fiche, entry: items[index], previous: readable(items[index - 1]), next: readable(items[index + 1]) };
+        const shown = (list) => list.find((item) => !item.hidden && !item.draft);
+        return { fiche, entry: items[index], previous: readable(shown(items.slice(0, index).reverse())), next: readable(shown(items.slice(index + 1))) };
     }
     return null;
 }

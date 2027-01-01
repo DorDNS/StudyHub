@@ -51,7 +51,9 @@ function link(href, className, text) {
 const normalize = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const semesterClass = (semester) => "s" + String(semester || "").replace(/\D/g, "");
 const codeOf = (fiche) => fiche.code || (/^(sm|sp|te|ti|fe|st)\d\w*$/.test(fiche.id) ? fiche.id.toUpperCase() : "");
-const published = (fiche) => (fiche.items || []).filter((item) => !item.draft);
+const published = (fiche) => (fiche.items || []).filter((item) => !item.draft && !item.hidden);
+// Un module dont tous les documents sont masqués disparaît du site
+const visible = (fiche) => !fiche.draft && (fiche.items?.length ? published(fiche).length > 0 : !fiche.hidden);
 const coursePage = (fiche) => fiche.page || "course.html?id=" + encodeURIComponent(fiche.id);
 
 function docLabel(entry) {
@@ -139,7 +141,9 @@ function drawCourse(fiches, root) {
     }
     head.append(el("h1", "", title));
     const rows = el("ul", "rows");
-    published(course || {}).forEach((item, index) => {
+    // le numéro suit la place dans le module : masquer un document ne renumérote pas les suivants
+    (course?.items || []).filter((item) => !item.draft).forEach((item, index) => {
+        if (item.hidden) return;
         const href = safeHref(item.pdf || item.url || item.page);
         if (!href) return;
         const label = course.list === "chapters" ? `${t.chapter} ${index + 1}`
@@ -191,7 +195,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     try {
         const response = await fetch("data/catalog.json", { cache: "no-cache" });
         if (!response.ok) throw new Error(response.status);
-        fiches = (await response.json()).fiches.filter((f) => !f.draft);
+        fiches = (await response.json()).fiches.filter(visible);
         draw();
     } catch (error) {
         (course || document.getElementById("catalog")).textContent = TEXT[lang].error;

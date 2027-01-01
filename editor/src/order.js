@@ -11,6 +11,12 @@ export const byDefault = (a, b) => rank(a.fiche.category) - rank(b.fiche.categor
 
 const number = (semester) => Number(String(semester).replace(/\D/g, ""));
 
+// Documents d'un module : ceux de la liste d'abord, les autres à la suite (tri stable)
+export function arrangeDocs(docs, chosen = []) {
+    const place = (d) => (chosen.includes(d.id) ? chosen.indexOf(d.id) : chosen.length);
+    return [...docs].sort((a, b) => place(a) - place(b));
+}
+
 // manual : { "S7": [clés dans l'ordre choisi] } ; un module absent de la liste garde sa place naturelle
 export function arrange(modules, manual) {
     const semesters = [...new Set(modules.map((m) => m.semester))].sort((a, b) => number(a) - number(b));

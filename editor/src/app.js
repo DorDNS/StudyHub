@@ -5,7 +5,7 @@ import { createEditor } from "./code-editor.js";
 import { createTypstPreview } from "./typst-preview.js";
 import { FOLDER, KINDS, setupCreation } from "./create.js";
 import { setupSettings } from "./settings.js";
-import { arrange, byDefault } from "./order.js";
+import { arrange, arrangeDocs, byDefault } from "./order.js";
 
 const TEXT_FILE = /\.(tex|typ|md|sty|cls|bib|txt|csv|json|ya?ml|toml|xml|tikz|bst)$/i;
 const IMAGE = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", svg: "image/svg+xml" };
@@ -24,8 +24,9 @@ const typst = createTypstPreview($("typst-view"), typstReport);
 let catalog = [];
 let drafts = [];      // fiches du dépôt privé pas encore dans le catalogue
 let tree = {};        // chemin complet -> sha
-let manual = {};      // ordre choisi à la main : docs/order.json
-let sorting = null;   // pendant « Changer l'ordre » : copie modifiable de cet ordre
+let manual = {};      // organisation choisie à la main (ordres et documents masqués) : docs/order.json
+let sorting = null;   // pendant « Organiser le site » : copie modifiable
+const unfolded = new Set(); // modules dépliés pendant ce mode
 const ORDER = "docs/order.json";
 let doc = null;       // fiche ouverte
 let poll = null, latexPoll = null, timer = null;
@@ -50,7 +51,8 @@ async function readOrder(state) {
     if (!state.all[ORDER]) return {};
     try {
         const data = JSON.parse(await readBlob(state.all[ORDER]));
-        return Object.fromEntries(Object.entries(data).filter(([, keys]) => Array.isArray(keys)));
+        return Object.fromEntries(Object.entries(data).filter(([key, value]) =>
+            (key === "documents" ? value && typeof value === "object" && !Array.isArray(value) : Array.isArray(value))));
     } catch {
         return {};
     }
@@ -86,7 +88,9 @@ function subjects() {
         }
         subject.docs.push({ ...draft, label: draft.button || draft.label || draft.title || draft.id });
     }
-    return arrange(list, sorting || manual);
+    const chosen = sorting || manual;
+    for (const subject of list) subject.docs = arrangeDocs(subject.docs, chosen.documents?.[subject.key]);
+    return arrange(list, chosen);
 }
 
 const formatIn = (id) => Object.keys(EXT).find((f) => tree[`docs/${id}/main${EXT[f]}`]);
@@ -105,7 +109,55 @@ function button(className, text, action) {
     return node;
 }
 
-// Mode « Changer l'ordre » : un module par ligne, avec des boutons pour le déplacer dans son semestre
+const isHidden = (id) => Boolean((sorting || manual).hidden?.includes(id));
+
+// Boutons monter et descendre d'une ligne du mode « Organiser le site »
+function arrows(name, key, index, length, action) {
+    return [[-1, "\u2191", "Monter"], [1, "\u2193", "Descendre"]].map(([step, text, label]) => {
+        const control = button("move", text, () => { action(step); refocus(step, key); });
+        control.setAttribute("aria-label", `${label} ${name}`);
+        control.dataset.move = `${step}:${key}`;
+        control.disabled = index + step < 0 || index + step >= length;
+        return control;
+    });
+}
+
+function refocus(step, key) {
+    const find = (s) => $("doc-list").querySelector(`[data-move="${s}:${CSS.escape(key)}"]:not(:disabled)`);
+    (find(step) || find(-step))?.focus();
+}
+
+const swap = (list, index, step) => { [list[index], list[index + step]] = [list[index + step], list[index]]; return list; };
+
+function toggleHidden(id) {
+    const hidden = new Set(sorting.hidden || []);
+    if (!hidden.delete(id)) hidden.add(id);
+    if (hidden.size) sorting.hidden = [...hidden].sort();
+    else delete sorting.hidden;
+    drawList();
+    $("doc-list").querySelector(`[data-hide="${CSS.escape(id)}"]`)?.focus();
+}
+
+function documentRows(subject) {
+    const rows = el("div", "documents");
+    subject.docs.forEach((entry, index) => {
+        const row = el("div", "order-row");
+        row.classList.toggle("is-hidden", isHidden(entry.id));
+        const name = el("span", "name", entry.label);
+        if (isHidden(entry.id)) name.append(el("small", "", " masqué"));
+        const hide = button("hide", isHidden(entry.id) ? "Afficher" : "Masquer", () => toggleHidden(entry.id));
+        hide.setAttribute("aria-label", `${hide.textContent} ${entry.label}`);
+        hide.dataset.hide = entry.id;
+        row.append(name, hide, ...arrows(entry.label, `doc:${entry.id}`, index, subject.docs.length, (step) => {
+            sorting.documents = { ...sorting.documents, [subject.key]: swap(subject.docs.map((d) => d.id), index, step) };
+            drawList();
+        }));
+        rows.append(row);
+    });
+    return rows;
+}
+
+// Mode « Organiser le site » : les modules (dépliables vers leurs documents), à déplacer ou masquer
 function drawSorting() {
     const list = subjects();
     const nodes = [];
@@ -124,35 +176,37 @@ function drawSorting() {
             nodes.push(head);
         }
         const row = el("div", "order-row");
-        row.append(el("span", "name", subject.code ? `${subject.code} · ${subject.name}` : subject.name));
-        for (const [step, text, label] of [[-1, "\u2191", "Monter"], [1, "\u2193", "Descendre"]]) {
-            const control = button("move", text, () => move(group, index, step, subject.key));
-            control.setAttribute("aria-label", `${label} ${subject.name}`);
-            control.dataset.move = `${step}:${subject.key}`;
-            control.disabled = !group[index + step];
-            row.append(control);
-        }
-        row.title = subject.name;
+        const expanded = unfolded.has(subject.key);
+        const title = subject.code ? `${subject.code} · ${subject.name}` : subject.name;
+        const toggle = button("unfold", "", () => {
+            if (!unfolded.delete(subject.key)) unfolded.add(subject.key);
+            drawList();
+            $("doc-list").querySelector(`[data-unfold="${CSS.escape(subject.key)}"]`)?.focus();
+        });
+        toggle.dataset.unfold = subject.key;
+        toggle.setAttribute("aria-expanded", String(expanded));
+        toggle.append(el("span", "sign", expanded ? "-" : "+"), el("span", "name", title));
+        row.classList.toggle("is-hidden", subject.docs.every((d) => isHidden(d.id)));
+        row.append(toggle, ...arrows(subject.name, subject.key, index, group.length, (step) => move(group, index, step)));
         nodes.push(row);
+        if (expanded) nodes.push(documentRows(subject));
     }
     $("doc-list").replaceChildren(...nodes);
 }
 
-function move(group, index, step, key) {
-    const keys = group.map((s) => s.key);
-    [keys[index], keys[index + step]] = [keys[index + step], keys[index]];
+function move(group, index, step) {
+    const keys = swap(group.map((s) => s.key), index, step);
     // revenir à l'ordre par défaut à la main retire le semestre du fichier
     const usual = [...group].sort(byDefault).map((s) => s.key);
     if (keys.join() === usual.join()) delete sorting[group[0].semester];
     else sorting[group[0].semester] = keys;
     drawList();
-    const again = $("doc-list").querySelector(`[data-move="${step}:${CSS.escape(key)}"]:not(:disabled)`)
-        || $("doc-list").querySelector(`[data-move="${-step}:${CSS.escape(key)}"]`);
-    again?.focus();
 }
 
 function sortMode(on) {
     sorting = on ? structuredClone(manual) : null;
+    unfolded.clear();
+    if (on && doc) unfolded.add(doc.subject.key);
     $("order-bar").hidden = !on;
     for (const id of ["order-start", "new-toggle", "doc-search"]) $(id).hidden = on;
     drawList();
@@ -163,10 +217,10 @@ async function saveOrder() {
     if (JSON.stringify(chosen) === JSON.stringify(manual)) return sortMode(false);
     const state = await snapshot("_");
     // un fichier vide plutôt que supprimé : sa modification relance la publication
-    await commit(state, [{ path: ORDER, base64: encode(JSON.stringify(chosen, null, 2) + "\n") }], "ordre des modules");
+    await commit(state, [{ path: ORDER, base64: encode(JSON.stringify(chosen, null, 2) + "\n") }], "organisation du site");
     manual = chosen;
     sortMode(false);
-    say("Ordre enregistré. Le site se met à jour dans quelques minutes.");
+    say("Organisation enregistrée. Le site se met à jour dans quelques minutes.");
 }
 
 function drawList() {
@@ -198,7 +252,7 @@ function drawList() {
             item.setAttribute("aria-current", String(doc?.id === entry.id));
             item.title = entry.label;
             item.append(el("span", "name", entry.label),
-                el("small", "", entry.draft ? (entry.pending ? "en attente" : "brouillon") : format ? EXT[format] : entry.url?.includes("hackmd") ? "HackMD" : isLink(entry) ? "lien" : "PDF"));
+                el("small", "", isHidden(entry.id) ? "masqué" : entry.draft ? (entry.pending ? "en attente" : "brouillon") : format ? EXT[format] : entry.url?.includes("hackmd") ? "HackMD" : isLink(entry) ? "lien" : "PDF"));
             group.append(item);
         }
         group.append(button("add-doc", "+ Ajouter un document", () => creation.open(subject)));

@@ -209,7 +209,8 @@ def module_key(module):
 
 
 def manual_order():
-    """docs/order.json, écrit par l'éditeur : {"S7": ["id", ...]} pour les semestres rangés à la main."""
+    """docs/order.json, écrit par l'éditeur :
+    {"S7": [modules rangés à la main], "documents": {"module": [documents]}, "hidden": [documents masqués]}."""
     path = SOURCES / "docs" / "order.json"
     if not small_file(path):
         return {}
@@ -219,7 +220,25 @@ def manual_order():
         return {}
     if not isinstance(data, dict):
         return {}
-    return {k: [i for i in v if isinstance(i, str)] for k, v in data.items() if isinstance(v, list)}
+    def ids(value):
+        return [i for i in value if isinstance(i, str)] if isinstance(value, list) else []
+
+    documents = data.get("documents") if isinstance(data.get("documents"), dict) else {}
+    return {**{k: ids(v) for k, v in data.items() if k != "documents"},
+            "documents": {k: ids(v) for k, v in documents.items()}}
+
+
+def arrange_documents(module, manual):
+    """Range les documents d'un module et marque ceux qui sont masqués."""
+    chosen = manual.get("documents", {}).get(module["id"], [])
+    if "items" in module:  # tri stable : un document absent de la liste reste à la suite
+        module["items"].sort(key=lambda e: chosen.index(e.get("id")) if e.get("id") in chosen else len(chosen))
+        module.pop("hidden", None)
+    for entry in module.get("items", [module]):
+        if entry.get("id") in manual.get("hidden", []):
+            entry["hidden"] = True
+        else:
+            entry.pop("hidden", None)
 
 
 def sort_catalog(catalog, manual):
@@ -237,6 +256,8 @@ def sort_catalog(catalog, manual):
                 listed.insert(index, module)
             modules = listed
         result += modules
+    for module in result:
+        arrange_documents(module, manual)
     catalog["fiches"] = result
 
 
@@ -327,7 +348,7 @@ def publish_site(results):
         git(SITE, "add", "--all", "pdf", "data/catalog.json", *(["notes"] if any((SITE / "notes").iterdir()) or git(SITE, "ls-files", "notes") else []))
         if not git(SITE, "status", "--porcelain").strip():
             return
-        git(SITE, "commit", "-m", "fiches : mise à jour de " + ", ".join(sorted(results)) if results else "catalogue : ordre des modules")
+        git(SITE, "commit", "-m", "fiches : mise à jour de " + ", ".join(sorted(results)) if results else "catalogue : organisation du site")
         try:
             git(SITE, "push", "origin", "HEAD:main")
             return
