@@ -588,7 +588,8 @@
           "id": "fe2gfi2",
           "title": "Fiche de Révisions",
           "pdf": "pdf/fe2gfi2.pdf",
-          "kind": "revision"
+          "kind": "revision",
+          "hidden": true
         },
         {
           "badge": "Fiche",
