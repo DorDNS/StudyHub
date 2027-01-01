@@ -25,19 +25,19 @@
       "kind": "handout"
     },
     {
-      "id": "sm202",
-      "title": "Algèbre Linéaire",
-      "semester": "S2",
-      "category": "math",
-      "pdf": "pdf/sm202.pdf",
-      "kind": "methods"
-    },
-    {
       "id": "sm201",
       "title": "Analyse 2",
       "semester": "S2",
       "category": "math",
       "pdf": "pdf/sm201.pdf",
+      "kind": "methods"
+    },
+    {
+      "id": "sm202",
+      "title": "Algèbre Linéaire",
+      "semester": "S2",
+      "category": "math",
+      "pdf": "pdf/sm202.pdf",
       "kind": "methods"
     },
     {
@@ -153,6 +153,15 @@
       "category": "math",
       "kind": "methods",
       "pdf": "pdf/sm503m.pdf"
+    },
+    {
+      "id": "ti502m",
+      "title": "Networks and Protocols",
+      "code": "TI502M",
+      "semester": "S5",
+      "category": "cs",
+      "kind": "handout",
+      "pdf": "pdf/ti502m.pdf"
     },
     {
       "id": "intro-ml",
@@ -585,15 +594,6 @@
       "kind": "methods"
     },
     {
-      "id": "machine-learning-2",
-      "code": "ST2ML2",
-      "title": "Machine Learning 2",
-      "semester": "S8",
-      "category": "cs",
-      "url": "https://dordns-machine-learning-2.share.connect.posit.cloud/",
-      "kind": "online"
-    },
-    {
       "id": "st2dls8",
       "title": "Neural Networks and Deep Learning",
       "semester": "S8",
@@ -615,6 +615,15 @@
           "kind": "handout"
         }
       ]
+    },
+    {
+      "id": "machine-learning-2",
+      "code": "ST2ML2",
+      "title": "Machine Learning 2",
+      "semester": "S8",
+      "category": "cs",
+      "url": "https://dordns-machine-learning-2.share.connect.posit.cloud/",
+      "kind": "online"
     },
     {
       "id": "innov-marketing",
@@ -647,15 +656,6 @@
           "url": "note.html?id=innov-marketing-3"
         }
       ]
-    },
-    {
-      "id": "ti502m",
-      "title": "Networks and Protocols",
-      "code": "TI502M",
-      "semester": "S5",
-      "category": "cs",
-      "kind": "handout",
-      "pdf": "pdf/ti502m.pdf"
     }
   ]
 }

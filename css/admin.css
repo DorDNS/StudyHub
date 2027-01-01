@@ -55,6 +55,14 @@ label { display: flex; flex-direction: column; gap: 5px; font-weight: 600; }
 .sign { flex: 0 0 10px; font: 11px 'Azeret Mono', monospace; }
 .subject .name { flex: 1; }
 .count { font: 11px 'Azeret Mono', monospace; color: var(--soft); background: #eef1ef; border-radius: 10px; padding: 2px 7px; }
+#order-bar { display: flex; gap: 8px; }
+#order-bar button { flex: 1; }
+.order-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+.reset { border: 0; background: transparent; padding: 2px 6px; font-size: 12px; text-decoration: underline; color: var(--soft); }
+.order-row { display: flex; align-items: center; gap: 4px; min-height: 34px; padding: 2px 0 2px 6px; font-size: 13px; line-height: 1.25; }
+.order-row .name { flex: 1; }
+.move { flex: 0 0 28px; min-height: 28px; padding: 0; }
+.move:disabled { opacity: 0.3; cursor: default; }
 .documents { margin: 0 0 6px 10px; padding-left: 6px; border-left: 1px solid var(--line); max-height: 280px; overflow: auto; }
 .document { min-height: 30px; padding: 0 8px; font-weight: 400; font-size: 13px; border-radius: 6px; }
 .document .name { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }

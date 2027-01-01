@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import unicodedata
 from pathlib import Path
 
 SOURCES = Path(os.environ.get("SOURCES_DIR", ".")).resolve()
@@ -22,6 +23,7 @@ OUT = Path(os.environ.get("OUT_DIR", "out")).resolve()
 FORCE = os.environ.get("FORCE") == "true"
 ID = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 CATEGORIES = {"math", "cs", "phy", "gf"}
+UE_ORDER = ["math", "phy", "cs", "gf"]  # maths, physique, informatique, formation générale
 ENGINES = {"pdflatex": "-pdf", "xelatex": "-pdfxe", "lualatex": "-pdflua"}
 MAX_PDF = 50 * 1024 * 1024
 MAX_FILE = 10 * 1024 * 1024
@@ -194,6 +196,50 @@ def point(entry, doc_id, fiche, note):
             entry.pop("button", None)
 
 
+def module_key(module):
+    """Ordre par défaut (même règle que editor/src/order.js) : UE, puis code module, puis nom."""
+    code = module.get("code") or (module["id"].upper() if re.fullmatch(r"(sm|sp|te|ti|fe|st)\d\w*", module["id"]) else "")
+    def natural(text):  # ST2 avant ST10, sans tenir compte des accents ni des majuscules
+        plain = unicodedata.normalize("NFD", text).encode("ascii", "ignore").decode().lower()
+        return [int(p) if p.isdigit() else p for p in re.split(r"(\d+)", plain)]
+
+    category = module.get("category")
+    return (UE_ORDER.index(category) if category in UE_ORDER else len(UE_ORDER),
+            not code, natural(code), natural(str(module.get("title", ""))))
+
+
+def manual_order():
+    """docs/order.json, écrit par l'éditeur : {"S7": ["id", ...]} pour les semestres rangés à la main."""
+    path = SOURCES / "docs" / "order.json"
+    if not small_file(path):
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError:
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    return {k: [i for i in v if isinstance(i, str)] for k, v in data.items() if isinstance(v, list)}
+
+
+def sort_catalog(catalog, manual):
+    semesters = {}
+    for module in catalog["fiches"]:
+        semesters.setdefault(module.get("semester", ""), []).append(module)
+    result = []
+    for semester in sorted(semesters, key=lambda s: int(re.sub(r"\D", "", s) or 0)):
+        modules = sorted(semesters[semester], key=module_key)
+        known = {m["id"]: m for m in modules}
+        listed = [known[i] for i in dict.fromkeys(manual.get(semester, [])) if i in known]
+        if listed:  # un module absent de la liste se glisse devant le premier qui le suit par défaut
+            for module in [m for m in modules if m not in listed]:
+                index = next((n for n, other in enumerate(listed) if module_key(other) > module_key(module)), len(listed))
+                listed.insert(index, module)
+            modules = listed
+        result += modules
+    catalog["fiches"] = result
+
+
 def add_to_catalog(catalog, doc_id, fiche, note=False):
     fiches = catalog["fiches"]
     for top in fiches:
@@ -276,11 +322,12 @@ def publish_site(results):
             if result.get("format") != "link":
                 copy_output(doc_id, note)
             add_to_catalog(catalog, doc_id, result["fiche"], note)
+        sort_catalog(catalog, manual_order())
         path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         git(SITE, "add", "--all", "pdf", "data/catalog.json", *(["notes"] if any((SITE / "notes").iterdir()) or git(SITE, "ls-files", "notes") else []))
         if not git(SITE, "status", "--porcelain").strip():
             return
-        git(SITE, "commit", "-m", "fiches : mise à jour de " + ", ".join(sorted(results)))
+        git(SITE, "commit", "-m", "fiches : mise à jour de " + ", ".join(sorted(results)) if results else "catalogue : ordre des modules")
         try:
             git(SITE, "push", "origin", "HEAD:main")
             return
@@ -294,7 +341,8 @@ def publish():
     folders = dict(documents())
     results = {i: r for i, r in results.items() if i in folders}
     if not results:
-        print("Rien à publier.")
+        print("Aucun document à publier : seul l'ordre des modules est vérifié.")
+        publish_site({})
         return
     good = {i: r for i, r in results.items() if r["ok"] and valid_output(i, r)}
     if good:

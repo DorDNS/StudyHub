@@ -5,6 +5,7 @@ import { createEditor } from "./code-editor.js";
 import { createTypstPreview } from "./typst-preview.js";
 import { FOLDER, KINDS, setupCreation } from "./create.js";
 import { setupSettings } from "./settings.js";
+import { arrange, byDefault } from "./order.js";
 
 const TEXT_FILE = /\.(tex|typ|md|sty|cls|bib|txt|csv|json|ya?ml|toml|xml|tikz|bst)$/i;
 const IMAGE = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", svg: "image/svg+xml" };
@@ -23,6 +24,9 @@ const typst = createTypstPreview($("typst-view"), typstReport);
 let catalog = [];
 let drafts = [];      // fiches du dépôt privé pas encore dans le catalogue
 let tree = {};        // chemin complet -> sha
+let manual = {};      // ordre choisi à la main : docs/order.json
+let sorting = null;   // pendant « Changer l'ordre » : copie modifiable de cet ordre
+const ORDER = "docs/order.json";
 let doc = null;       // fiche ouverte
 let poll = null, latexPoll = null, timer = null;
 let busy = false;
@@ -42,9 +46,20 @@ async function loadCatalog() {
     catalog = (await response.json()).fiches;
 }
 
+async function readOrder(state) {
+    if (!state.all[ORDER]) return {};
+    try {
+        const data = JSON.parse(await readBlob(state.all[ORDER]));
+        return Object.fromEntries(Object.entries(data).filter(([, keys]) => Array.isArray(keys)));
+    } catch {
+        return {};
+    }
+}
+
 async function refreshTree() {
     const state = await snapshot("_");
     tree = state.all;
+    manual = await readOrder(state);
     const known = new Set(catalog.flatMap((f) => (f.items || [f]).map((e) => e.id)));
     drafts = await Promise.all(state.docs.filter((d) => ID.test(d.id) && !known.has(d.id))
         .map(async (d) => {
@@ -71,7 +86,7 @@ function subjects() {
         }
         subject.docs.push({ ...draft, label: draft.button || draft.label || draft.title || draft.id });
     }
-    return list.sort((a, b) => Number(a.semester?.slice(1)) - Number(b.semester?.slice(1)));
+    return arrange(list, sorting || manual);
 }
 
 const formatIn = (id) => Object.keys(EXT).find((f) => tree[`docs/${id}/main${EXT[f]}`]);
@@ -90,7 +105,72 @@ function button(className, text, action) {
     return node;
 }
 
+// Mode « Changer l'ordre » : un module par ligne, avec des boutons pour le déplacer dans son semestre
+function drawSorting() {
+    const list = subjects();
+    const nodes = [];
+    let semester = "";
+    for (const subject of list) {
+        const group = list.filter((s) => s.semester === subject.semester);
+        const index = group.indexOf(subject);
+        if (subject.semester !== semester) {
+            semester = subject.semester;
+            const head = el("div", "order-head");
+            head.append(el("h2", "semester s" + semester.replace(/\D/g, ""), semester));
+            if (sorting[semester]) {
+                const current = semester;
+                head.append(button("reset", "Ordre par défaut", () => { delete sorting[current]; drawList(); }));
+            }
+            nodes.push(head);
+        }
+        const row = el("div", "order-row");
+        row.append(el("span", "name", subject.code ? `${subject.code} · ${subject.name}` : subject.name));
+        for (const [step, text, label] of [[-1, "\u2191", "Monter"], [1, "\u2193", "Descendre"]]) {
+            const control = button("move", text, () => move(group, index, step, subject.key));
+            control.setAttribute("aria-label", `${label} ${subject.name}`);
+            control.dataset.move = `${step}:${subject.key}`;
+            control.disabled = !group[index + step];
+            row.append(control);
+        }
+        row.title = subject.name;
+        nodes.push(row);
+    }
+    $("doc-list").replaceChildren(...nodes);
+}
+
+function move(group, index, step, key) {
+    const keys = group.map((s) => s.key);
+    [keys[index], keys[index + step]] = [keys[index + step], keys[index]];
+    // revenir à l'ordre par défaut à la main retire le semestre du fichier
+    const usual = [...group].sort(byDefault).map((s) => s.key);
+    if (keys.join() === usual.join()) delete sorting[group[0].semester];
+    else sorting[group[0].semester] = keys;
+    drawList();
+    const again = $("doc-list").querySelector(`[data-move="${step}:${CSS.escape(key)}"]:not(:disabled)`)
+        || $("doc-list").querySelector(`[data-move="${-step}:${CSS.escape(key)}"]`);
+    again?.focus();
+}
+
+function sortMode(on) {
+    sorting = on ? structuredClone(manual) : null;
+    $("order-bar").hidden = !on;
+    for (const id of ["order-start", "new-toggle", "doc-search"]) $(id).hidden = on;
+    drawList();
+}
+
+async function saveOrder() {
+    const chosen = sorting;
+    if (JSON.stringify(chosen) === JSON.stringify(manual)) return sortMode(false);
+    const state = await snapshot("_");
+    // un fichier vide plutôt que supprimé : sa modification relance la publication
+    await commit(state, [{ path: ORDER, base64: encode(JSON.stringify(chosen, null, 2) + "\n") }], "ordre des modules");
+    manual = chosen;
+    sortMode(false);
+    say("Ordre enregistré. Le site se met à jour dans quelques minutes.");
+}
+
 function drawList() {
+    if (sorting) return drawSorting();
     const query = $("doc-search").value.trim().toLowerCase();
     const nodes = [];
     let semester = "";
@@ -831,6 +911,9 @@ $("logout").addEventListener("click", () => {
     location.reload();
 });
 $("doc-search").addEventListener("input", drawList);
+$("order-start").addEventListener("click", () => { $("doc-search").value = ""; sortMode(true); });
+$("order-cancel").addEventListener("click", () => sortMode(false));
+$("order-save").addEventListener("click", () => run(saveOrder));
 $("new-toggle").addEventListener("click", () => creation.open(doc?.subject));
 document.querySelectorAll("[data-format]").forEach((b) => b.addEventListener("click", () => doc && run(() => changeFormat(b.dataset.format))));
 document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => { mode = b.dataset.mode; refreshPreview(0); }));
