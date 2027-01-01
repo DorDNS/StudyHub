@@ -151,8 +151,8 @@
       "title": "Mathematics for Cryptography",
       "semester": "S5",
       "category": "math",
-      "pdf": "pdf/sm503m.pdf",
-      "kind": "methods"
+      "kind": "methods",
+      "pdf": "pdf/sm503m.pdf"
     },
     {
       "id": "intro-ml",
