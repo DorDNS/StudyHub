@@ -647,6 +647,15 @@
           "url": "note.html?id=innov-marketing-3"
         }
       ]
+    },
+    {
+      "id": "ti502m",
+      "title": "Networks and Protocols",
+      "code": "TI502M",
+      "semester": "S5",
+      "category": "cs",
+      "kind": "handout",
+      "pdf": "pdf/ti502m.pdf"
     }
   ]
 }
